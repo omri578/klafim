@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>אזור הורים · גביע האלופות של יהלי</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#16213e;--mute:#6b7590;--line:#e3e7f0;--blue:#1a4fd6;--yellow:#ffc400;--green:#14a44d;--red:#d64545;--soft:#eef3ff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",Rubik,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+header{background:linear-gradient(135deg,#0a1a4a,#1a4fd6);color:#fff;padding:18px 24px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header h1{font-size:24px}
+header .sub{opacity:.8;font-size:14px}
+header .sp{flex:1}
+header a,header button{color:#fff;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:8px 14px;font-size:15px;text-decoration:none;cursor:pointer;font-family:inherit}
+main{max-width:1180px;margin:0 auto;padding:22px 18px 60px;display:grid;gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;box-shadow:0 2px 10px rgba(20,30,70,.04)}
+.card h2{font-size:18px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.card h2 small{font-weight:400;color:var(--mute);font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.kpi .v{font-size:28px;font-weight:800}
+.kpi .l{color:var(--mute);font-size:13px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:860px){.grid2{grid-template-columns:1fr}}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:right;padding:8px 6px;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-weight:600;font-size:13px}
+.bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden;min-width:90px}
+.bar i{display:block;height:100%;border-radius:6px}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700}
+.ok{background:#e3f6ea;color:var(--green)} .no{background:#fbe8e8;color:var(--red)} .mid{background:#fff5d6;color:#9a6b00}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+form.row,.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
+input,select,textarea{font-family:inherit;font-size:15px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);min-width:0}
+textarea{min-height:42px;resize:vertical}
+.btn{font-family:inherit;font-size:15px;font-weight:700;border:none;border-radius:10px;padding:10px 16px;cursor:pointer;background:var(--blue);color:#fff}
+.btn.y{background:var(--yellow);color:#3b2a00}.btn.g{background:var(--green)}.btn.r{background:var(--red)}.btn.ghost{background:var(--soft);color:var(--blue)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{font-family:inherit;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;cursor:pointer;font-size:14px}
+.tabs button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.gift{display:none;flex-direction:column;gap:12px}
+.gift.on{display:flex}
+.list{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.item{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.item .t{flex:1}
+.muted{color:var(--mute);font-size:13px}
+.note{background:var(--soft);border-radius:12px;padding:10px 14px;font-size:14px}
+#gate{max-width:420px;margin:60px auto;text-align:center;display:flex;flex-direction:column;gap:14px}
+#gate input{font-size:28px;text-align:center;letter-spacing:8px}
+.chart{width:100%;height:auto;display:block}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#16213e;color:#fff;padding:12px 20px;border-radius:12px;font-weight:700;display:none;z-index:9}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>👨‍👩‍👦 אזור הורים</h1><div class="sub">גביע האלופות של יהלי · <span id="mode"></span></div></div>
+  <div class="sp"></div>
+  <button id="refresh" style="display:none">↻ רענון</button>
+  <a href="index.html">⚽ חזרה למשחק</a>
+</header>
+
+<div id="gate" class="card"></div>
+<main id="app" style="display:none"></main>
+<div class="toast" id="toast"></div>
+
+<script src="gamedata.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KEY = 'yahli-cup-v2', PKEY = 'yahli-parent';
+let SERVER = false, PIN = sessionStorage.getItem('ppin') || '', STATE = null, PDATA = {gifts:[], goals:[]};
+function toast(t){ const e=$('#toast'); e.textContent=t; e.style.display='block'; clearTimeout(e._t); e._t=setTimeout(()=>e.style.display='none',2600); }
+
+/* ---------- data access: home server (Raspberry Pi) or this device ---------- */
+const api = (path, opt={}) => fetch(path, {...opt, headers:{'Content-Type':'application/json','X-Parent-Pin':PIN, ...(opt.headers||{})}});
+const localP = () => JSON.parse(localStorage.getItem(PKEY)||'null') || {gifts:[], goals:[]};
+const saveLocalP = P => localStorage.setItem(PKEY, JSON.stringify(P));
+async function detect(){ try{ SERVER = (await fetch('api/ping',{cache:'no-store'})).ok; }catch(e){ SERVER = false; }
+  $('#mode').textContent = SERVER ? 'מחובר לשרת הביתי — הנתונים משותפים לכל המכשירים' : 'מצב מקומי — נתונים של המכשיר הזה בלבד'; }
+async function loadAll(){
+  if(SERVER){
+    STATE = (await (await fetch('api/state',{cache:'no-store'})).json()).state;
+    const r = await api('api/parent'); if(r.status===403) throw 'pin'; PDATA = await r.json();
+  } else { STATE = JSON.parse(localStorage.getItem(KEY)||'null'); PDATA = localP(); }
+}
+async function send(action, body){
+  if(SERVER){ const r = await api('api/parent/'+action, {method:'POST', body:JSON.stringify(body)}); if(!r.ok) throw 'fail'; return; }
+  const P = localP(), id = Math.random().toString(36).slice(2,10);
+  if(action==='gift') P.gifts.push({...body, id, created:Date.now(), claimed:false});
+  if(action==='goal') P.goals.push({...body, id, created:Date.now(), done:false});
+  if(action==='goal-delete') P.goals = P.goals.filter(g=>g.id!==body.id);
+  if(action==='gift-delete') P.gifts = P.gifts.filter(g=>g.id!==body.id);
+  if(action==='reset') localStorage.removeItem(KEY);
+  saveLocalP(P);
+}
+
+/* ---------- PIN gate ---------- */
+async function gate(){
+  await detect();
+  let need;
+  if(SERVER){ const r = await fetch('api/parent',{headers:{'X-Parent-Pin':PIN}}); const d = await r.json().catch(()=>({})); need = d.needPin ? 'new' : (r.ok ? null : 'enter'); }
+  else { const P = localP(); need = !P.pin ? 'new' : (P.pin===PIN ? null : 'enter'); }
+  if(!need){ $('#gate').style.display='none'; $('#app').style.display='grid'; $('#refresh').style.display=''; return refresh(); }
+  $('#gate').innerHTML = need==='new'
+    ? `<h2>🔒 בחירת קוד הורים</h2><div class="muted">קוד של 4–8 ספרות. הילד לא יוכל להיכנס בלעדיו.</div><input id="p1" inputmode="numeric" maxlength="8" placeholder="••••"><input id="p2" inputmode="numeric" maxlength="8" placeholder="שוב"><button class="btn" id="go">שמירה וכניסה</button>`
+    : `<h2>🔒 כניסת הורים</h2><div class="muted">הקלידו את קוד ההורים</div><input id="p1" inputmode="numeric" maxlength="8" placeholder="••••" autofocus><button class="btn" id="go">כניסה</button><div class="muted" id="err"></div>`;
+  $('#go').onclick = async ()=>{
+    const p = $('#p1').value.trim();
+    if(need==='new'){
+      if(!/^\d{4,8}$/.test(p) || p!==$('#p2').value.trim()) return toast('הקוד חייב להיות 4–8 ספרות ולהתאים בשתי השורות');
+      if(SERVER){ const r = await api('api/parent/pin',{method:'POST',body:JSON.stringify({pin:p})}); if(!r.ok) return toast('שגיאה בשמירה'); }
+      else { const P = localP(); P.pin = p; saveLocalP(P); }
+    }
+    PIN = p; sessionStorage.setItem('ppin', p);
+    gate();
+  };
+  $('#p1').onkeydown = e => { if(e.key==='Enter') $('#go').click(); };
+}
+
+/* ---------- statistics ---------- */
+const CAT = {tens:'עשרות', u20:'עד 20', u30:'עד 30', syn:'מילים נרדפות', opp:'הפכים', gender:'זכר ונקבה', plural:'יחיד ורבים', sent:'המילה החסרה'};
+function skillName(e){
+  if(['syn','opp','gender','plural','sent'].includes(e.cat)) return '📚 '+CAT[e.cat];
+  if(e.miss) return '🔢 תרגילי "מה חסר?"';
+  return '🔢 ' + (e.op==='+'?'חיבור ':'חיסור ') + CAT[e.cat];
+}
+const pct = (a,b) => b ? Math.round(a/b*100) : 0;
+const color = p => p>=85 ? 'var(--green)' : p>=65 ? '#e0a400' : 'var(--red)';
+const pill = p => `<span class="pill ${p>=85?'ok':p>=65?'mid':'no'}">${p}%</span>`;
+const dayKey = t => new Date(t).toLocaleDateString('en-CA');
+const fmtDur = s => s>=3600 ? `${Math.floor(s/3600)} ש' ${Math.round(s%3600/60)} ד'` : `${Math.round(s/60)} דק'`;
+const metricValue = (S,m) => m==='goals' ? S.stats.goals : m==='correct' ? S.stats.correct : m==='cards' ? Object.keys(S.cards||{}).filter(k=>S.cards[k]>0).length
+  : m==='stars' ? Object.values(S.stars||{}).reduce((a,b)=>a+b,0) : m==='matches' ? S.stats.matches : 0;
+const METRIC = {goals:'גולים', correct:'תשובות נכונות', cards:'קלפים באלבום', stars:'כוכבים', matches:'משחקים'};
+
+function render(){
+  const S = STATE, app = $('#app');
+  if(!S){ app.innerHTML = `<div class="card"><h2>עדיין אין נתונים</h2><div class="note">ברגע שיהלי ישחק משחק ראשון, הנתונים יופיעו כאן. ${SERVER?'':'במצב מקומי רואים רק נתונים מהמכשיר הזה.'}</div></div>` + rewardsHTML(null); bindRewards(null); return; }
+  const log = S.log||[], ses = S.sessions||[];
+  const first = log.filter(e=>e.tr===1), firstOk = first.filter(e=>e.ok).length;
+  const totalSec = ses.reduce((a,s)=>a+(s.sec||0),0);
+  const lastT = Math.max(0, ...log.map(e=>e.t), ...ses.map(s=>s.t));
+  const days = new Set(log.map(e=>dayKey(e.t)));
+  const own = Object.keys(S.cards||{}).filter(k=>S.cards[k]>0).length;
+
+  // skills table
+  const sk = {};
+  for(const e of log){ const k=skillName(e); const o=sk[k]||(sk[k]={n:0,ok:0,first:0,firstOk:0,last:0}); o.n++; if(e.ok)o.ok++; if(e.tr===1){o.first++; if(e.ok)o.firstOk++;} o.last=Math.max(o.last,e.t); }
+  const skRows = Object.entries(sk).sort((a,b)=>b[1].n-a[1].n).map(([k,o])=>{ const p=pct(o.firstOk,o.first);
+    return `<tr><td>${k}</td><td>${o.first}</td><td><div class="bar"><i style="width:${p}%;background:${color(p)}"></i></div></td><td>${pill(p)}</td></tr>`; }).join('');
+
+  // hardest questions (wrong on first try)
+  const miss = {};
+  for(const e of log){ if(e.tr!==1) continue; const o=miss[e.q]||(miss[e.q]={n:0,bad:0,a:e.a,lg:e.cat}); o.n++; if(!e.ok) o.bad++; }
+  const hard = Object.entries(miss).filter(([,o])=>o.bad>0).sort((a,b)=>b[1].bad-a[1].bad||a[1].n-b[1].n).slice(0,10)
+    .map(([q,o])=>`<tr><td><span class="${/[0-9]/.test(q)&&!/[א-ת]/.test(q)?'ltr':''}">${esc(q)}</span></td><td><b>${esc(o.a)}</b></td><td>${o.bad} מתוך ${o.n}</td></tr>`).join('');
+
+  // last 14 days chart
+  const D = [...Array(14)].map((_,i)=>{ const d=new Date(); d.setDate(d.getDate()-13+i); return dayKey(d); });
+  const per = D.map(k=>{ const es=log.filter(e=>dayKey(e.t)===k && e.tr===1); return {k, n:es.length, p:pct(es.filter(e=>e.ok).length, es.length)}; });
+  const mx = Math.max(10, ...per.map(x=>x.n)), W=700, H=180, bw=W/14;
+  const chart = `<svg class="chart" viewBox="0 0 ${W} ${H+30}">${per.map((x,i)=>{ const h=x.n/mx*(H-20);
+      return `<rect x="${i*bw+8}" y="${H-h}" width="${bw-16}" height="${h}" rx="5" fill="${x.n?color(x.p):'#e3e7f0'}"><title>${x.k}: ${x.n} שאלות, ${x.p}% נכון</title></rect>
+      ${x.n?`<text x="${i*bw+bw/2}" y="${H-h-5}" text-anchor="middle" font-size="12" fill="#16213e">${x.n}</text>`:''}
+      <text x="${i*bw+bw/2}" y="${H+18}" text-anchor="middle" font-size="11" fill="#6b7590">${x.k.slice(8)}/${x.k.slice(5,7)}</text>`; }).join('')}</svg>`;
+
+  // per league
+  const lgRows = LEAGUES.map(l=>{ const es=log.filter(e=>e.lg===l.id && e.tr===1); const p=pct(es.filter(e=>e.ok).length,es.length); const ms=ses.filter(s=>s.lg===l.id).length;
+    return `<tr><td>${l.ico} ${l.t}</td><td>${ms}</td><td>${es.length?pill(p):'<span class="muted">—</span>'}</td><td>${'⭐'.repeat(S.stars?.[l.id]||0)||'<span class="muted">—</span>'}</td></tr>`; }).join('');
+
+  const recent = log.slice(-25).reverse().map(e=>`<tr><td class="muted">${new Date(e.t).toLocaleString('he-IL',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</td>
+    <td><span class="${/[א-ת]/.test(e.q)?'':'ltr'}">${esc(e.q)}</span></td><td>${esc(e.g)}</td><td>${e.ok?'<span class="pill ok">✓</span>':'<span class="pill no">✗</span>'}${e.tr>1?' <span class="muted">(ניסיון 2)</span>':''}</td></tr>`).join('');
+
+  app.innerHTML = `
+  <div class="kpis">
+    <div class="kpi"><div class="v">${first.length}</div><div class="l">שאלות שנענו</div></div>
+    <div class="kpi"><div class="v" style="color:${color(pct(firstOk,first.length))}">${pct(firstOk,first.length)}%</div><div class="l">הצלחה בניסיון ראשון</div></div>
+    <div class="kpi"><div class="v">${S.stats.matches}</div><div class="l">משחקים</div></div>
+    <div class="kpi"><div class="v">${fmtDur(totalSec)}</div><div class="l">זמן משחק</div></div>
+    <div class="kpi"><div class="v">${days.size}</div><div class="l">ימים שבהם שיחק</div></div>
+    <div class="kpi"><div class="v">${own}/${NCARDS}</div><div class="l">קלפים באלבום</div></div>
+    <div class="kpi"><div class="v">🪙 ${S.coins}</div><div class="l">מטבעות · רמה ${Math.floor(S.xp/XP_PER)+1}</div></div>
+    <div class="kpi"><div class="v" style="font-size:18px;padding-top:8px">${lastT?new Date(lastT).toLocaleString('he-IL',{weekday:'long',hour:'2-digit',minute:'2-digit'}):'—'}</div><div class="l">שיחק לאחרונה</div></div>
+  </div>
+  <div class="card"><h2>📅 פעילות ב-14 הימים האחרונים <small>מספר שאלות ביום · הצבע = אחוז הצלחה</small></h2>${chart}</div>
+  <div class="grid2">
+    <div class="card"><h2>🎯 חוזקות ונקודות לחיזוק <small>הצלחה בניסיון ראשון</small></h2>
+      ${skRows?`<table><tr><th>נושא</th><th>שאלות</th><th></th><th>הצלחה</th></tr>${skRows}</table>`:'<div class="muted">אין עדיין נתונים</div>'}</div>
+    <div class="card"><h2>🧩 שאלות שהיו קשות <small>טעות בניסיון ראשון</small></h2>
+      ${hard?`<table><tr><th>שאלה</th><th>תשובה</th><th>טעויות</th></tr>${hard}</table>`:'<div class="note">אין טעויות חוזרות — מצוין! 🎉</div>'}</div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h2>🏟️ לפי ליגה</h2><table><tr><th>ליגה</th><th>משחקים</th><th>הצלחה</th><th>שיא</th></tr>${lgRows}</table></div>
+    <div class="card"><h2>🕘 תשובות אחרונות</h2>${recent?`<table><tr><th>מתי</th><th>שאלה</th><th>ענה</th><th></th></tr>${recent}</table>`:'<div class="muted">—</div>'}</div>
+  </div>
+  ${rewardsHTML(S)}
+  <div class="card"><h2>⚙️ הגדרות</h2><div class="row">
+    <label>קוד הורים חדש<input id="np" inputmode="numeric" maxlength="8" placeholder="4–8 ספרות"></label><button class="btn ghost" id="chpin">שינוי קוד</button>
+    <div style="flex:1"></div><button class="btn r" id="reset">איפוס כל ההתקדמות של הילד</button></div></div>`;
+  bindRewards(S);
+  $('#chpin').onclick = async ()=>{ const p=$('#np').value.trim(); if(!/^\d{4,8}$/.test(p)) return toast('4–8 ספרות');
+    if(SERVER){ const r=await api('api/parent/pin',{method:'POST',body:JSON.stringify({pin:p})}); if(!r.ok) return toast('שגיאה'); } else { const P=localP(); P.pin=p; saveLocalP(P); }
+    PIN=p; sessionStorage.setItem('ppin',p); toast('הקוד עודכן'); };
+  $('#reset').onclick = async ()=>{ if(!confirm('לאפס את כל ההתקדמות של יהלי (מטבעות, קלפים, סטטיסטיקה)? אי אפשר לבטל.')) return;
+    if(prompt('כדי לאשר, הקלידו: איפוס')!=='איפוס') return; await send('reset',{}); toast('ההתקדמות אופסה'); refresh(); };
+}
+
+/* ---------- rewards ---------- */
+function rewardsHTML(S){
+  const notOwned = CARDS.filter(c=>!S || !S.cards?.[c.id]);
+  const gifts = (PDATA.gifts||[]).slice().reverse(), goals = (PDATA.goals||[]).slice().reverse();
+  return `<div class="card"><h2>🎁 פרסים ועידוד <small>הפרס יופיע לילד במסך הבית של המשחק</small></h2>
+  <div class="tabs" id="gtabs"><button data-t="coins" class="on">🪙 מטבעות</button><button data-t="pack">📦 חבילת קלפים</button><button data-t="card">🃏 קלף מסוים</button><button data-t="goal">🏆 פרס אמיתי למטרה</button></div>
+  <div class="gift on" data-t="coins"><div class="row">
+    <label>כמה מטבעות<select id="gc"><option>20</option><option selected>50</option><option>100</option><option>200</option></select></label>
+    <label style="flex:1">הודעה לילד (לא חובה)<input id="gcm" placeholder="כל הכבוד על ההתמדה! אוהבים, אבא ואמא"></label>
+    <button class="btn y" id="sendCoins">שליחה</button></div></div>
+  <div class="gift" data-t="pack"><div class="row">
+    <label>סוג חבילה<select id="gp"><option value="normal">חבילת שחקנים</option><option value="gold" selected>חבילת זהב</option></select></label>
+    <label style="flex:1">הודעה לילד (לא חובה)<input id="gpm" placeholder="מגיע לך!"></label>
+    <button class="btn y" id="sendPack">שליחה</button></div></div>
+  <div class="gift" data-t="card"><div class="row">
+    <label>קלף<select id="gk">${(notOwned.length?notOwned:CARDS).map(c=>`<option value="${c.id}">${c.name} · ${c.team} (${RAR[c.rar]} ${c.rt})</option>`).join('')}</select></label>
+    <label style="flex:1">הודעה לילד (לא חובה)<input id="gkm" placeholder="קלף מיוחד בשבילך!"></label>
+    <button class="btn y" id="sendCard">שליחה</button></div>
+    <div class="muted">ברשימה מופיעים קלפים שעוד אין לו.</div></div>
+  <div class="gift" data-t="goal">
+    <div class="note">מגדירים יעד במשחק ופרס אמיתי. הילד רואה את המטרה ופס התקדמות במסך הבית, וכשהוא מגיע — מקבל חגיגה ונאמר לו לספר לכם.</div>
+    <div class="row">
+      <label>יעד<select id="gm">${Object.entries(METRIC).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label>
+      <label>כמה (מעכשיו)<input id="gt" type="number" min="1" max="1000" value="30" style="width:90px"></label>
+      <label>אייקון<select id="ge"><option>🍦</option><option>🍕</option><option>⚽</option><option>🎮</option><option>🎬</option><option>🧸</option><option>🏊</option><option>🎁</option></select></label>
+      <label style="flex:1">הפרס<input id="gtt" placeholder="למשל: גלידה עם אבא"></label>
+      <button class="btn g" id="sendGoal">הוספת מטרה</button></div></div>
+  <div class="grid2" style="margin-top:14px">
+    <div><b>מטרות</b><div class="list">${goals.length?goals.map(g=>{ const v=S?Math.max(0,metricValue(S,g.metric)-(g.base||0)):0;
+      return `<div class="item"><div style="font-size:26px">${g.emoji||'🎁'}</div><div class="t"><b>${esc(g.title)}</b><div class="muted">${g.target} ${METRIC[g.metric]} · ${g.done?'<span class="pill ok">הושג! 🎉</span>':`התקדמות: ${Math.min(v,g.target)}/${g.target}`}</div></div><button class="btn ghost" data-delgoal="${g.id}">מחיקה</button></div>`; }).join(''):'<div class="muted">אין מטרות פעילות</div>'}</div></div>
+    <div><b>פרסים שנשלחו</b><div class="list">${gifts.length?gifts.slice(0,8).map(g=>`<div class="item"><div class="t">${g.type==='coins'?`🪙 ${g.amount} מטבעות`:g.type==='pack'?`📦 ${g.pack==='gold'?'חבילת זהב':'חבילת שחקנים'}`:`🃏 ${esc(CARD[g.card]?.name||'')}`}
+      <div class="muted">${g.msg?'"'+esc(g.msg)+'" · ':''}${g.claimed?'<span class="pill ok">התקבל</span>':'<span class="pill mid">ממתין לפתיחת המשחק</span>'}</div></div>${g.claimed?'':`<button class="btn ghost" data-delgift="${g.id}">ביטול</button>`}</div>`).join(''):'<div class="muted">עוד לא נשלחו פרסים</div>'}</div></div>
+  </div></div>`;
+}
+function bindRewards(S){
+  document.querySelectorAll('#gtabs button').forEach(b=>b.onclick=()=>{ document.querySelectorAll('#gtabs button').forEach(x=>x.classList.toggle('on',x===b));
+    document.querySelectorAll('.gift').forEach(g=>g.classList.toggle('on', g.dataset.t===b.dataset.t)); });
+  const go = async (action, body, msg) => { try{ await send(action, body); toast(msg); refresh(); }catch(e){ toast('שגיאה — נסו שוב'); } };
+  $('#sendCoins').onclick = ()=>go('gift',{type:'coins', amount:+$('#gc').value, msg:$('#gcm').value.trim()}, 'המטבעות נשלחו 🪙');
+  $('#sendPack').onclick = ()=>go('gift',{type:'pack', pack:$('#gp').value, msg:$('#gpm').value.trim()}, 'החבילה נשלחה 📦');
+  $('#sendCard').onclick = ()=>go('gift',{type:'card', card:$('#gk').value, pack:CARD[$('#gk').value].rar==='bronze'?'normal':'gold', msg:$('#gkm').value.trim()}, 'הקלף נשלח 🃏');
+  $('#sendGoal').onclick = ()=>{ const t=$('#gtt').value.trim(), n=+$('#gt').value; if(!t) return toast('כתבו מה הפרס'); if(!(n>0)) return toast('בחרו יעד');
+    go('goal',{title:t, metric:$('#gm').value, target:n, emoji:$('#ge').value, base:S?metricValue(S,$('#gm').value):0}, 'המטרה נוספה 🏆'); };
+  document.querySelectorAll('[data-delgoal]').forEach(b=>b.onclick=()=>go('goal-delete',{id:b.dataset.delgoal},'נמחק'));
+  document.querySelectorAll('[data-delgift]').forEach(b=>b.onclick=()=>go('gift-delete',{id:b.dataset.delgift},'בוטל'));
+}
+async function refresh(){ try{ await loadAll(); render(); }catch(e){ if(e==='pin'){ sessionStorage.removeItem('ppin'); PIN=''; $('#app').style.display='none'; $('#gate').style.display=''; gate(); } } }
+$('#refresh').onclick = refresh;
+gate();
+</script>
+</body>
+</html>

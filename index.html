@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>גביע האלופות של יהלי ⚽</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#070d24; --neon:#22e6ff; --lime:#b6ff3b; --gold:#ffc83d; --pink:#ff4fa3;
+  --glass:rgba(255,255,255,.08); --glass2:rgba(255,255,255,.14); --stroke:rgba(255,255,255,.18);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--navy);color:#fff;font-family:Rubik,"Segoe UI",Arial,sans-serif;user-select:none}
+button{font-family:inherit;cursor:pointer;border:none;color:inherit}
+img{-webkit-user-drag:none;user-select:none}
+.screen{position:fixed;inset:0;display:none;overflow:auto}
+.screen.active{display:block;animation:fadeIn .35s ease}
+@keyframes fadeIn{from{opacity:0;transform:scale(.98)}to{opacity:1;transform:none}}
+.bg{position:fixed;inset:0;z-index:-1;background:url(assets/stadium.png) center/cover;filter:blur(5px) brightness(.42) saturate(1.2);transform:scale(1.05)}
+.bg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(34,230,255,.22),transparent 60%),linear-gradient(180deg,rgba(7,13,36,.2),rgba(7,13,36,.9))}
+
+/* top bar */
+.topbar{display:flex;align-items:center;gap:14px;padding:14px 22px;flex-wrap:wrap}
+.chip{display:flex;align-items:center;gap:8px;background:var(--glass);border:1px solid var(--stroke);backdrop-filter:blur(10px);border-radius:999px;padding:8px 16px;font-weight:700;font-size:20px}
+.chip .ic{font-size:24px}
+.lvl{flex:1;min-width:220px;max-width:420px}
+.lvl .name{font-size:15px;opacity:.85}
+.xpbar{height:12px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:4px}
+.xpbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--neon),var(--lime));border-radius:9px;transition:width .8s cubic-bezier(.2,.8,.2,1);box-shadow:0 0 12px var(--neon)}
+.spacer{flex:1}
+.iconbtn{width:48px;height:48px;border-radius:50%;background:var(--glass);border:1px solid var(--stroke);font-size:22px}
+.iconbtn.off{opacity:.45}
+
+/* home */
+.home-wrap{display:flex;flex-direction:column;align-items:center;padding:4px 20px 30px;gap:14px}
+.logo{text-align:center}
+.logo .l1{font-size:clamp(40px,7vw,86px);font-weight:900;line-height:1;font-style:italic;
+  background:linear-gradient(180deg,#fff 20%,var(--neon) 60%,#2a7bff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 24px rgba(34,230,255,.45))}
+.logo .l2{font-size:clamp(30px,5vw,60px);font-weight:900;font-style:italic;line-height:1.1;background:linear-gradient(180deg,#fff,var(--gold) 60%,#ff8a00);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 16px rgba(255,200,61,.5))}
+.logo .sub{font-size:clamp(16px,2vw,22px);opacity:.85;margin-top:6px;font-weight:500}
+.hero{display:flex;align-items:flex-end;justify-content:center;gap:0;height:clamp(150px,27vh,270px)}
+.hero img{height:100%;filter:drop-shadow(0 16px 30px rgba(0,0,0,.6))}
+.hero .ball{height:55%;animation:spin 8s linear infinite}
+.hero .kick{height:125%}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes float{50%{transform:translateY(-10px)}}
+.hero .trophy{animation:float 3s ease-in-out infinite}
+.menu{display:grid;grid-template-columns:repeat(3,minmax(150px,220px));gap:16px;justify-content:center}
+.menu .play{grid-column:1/-1}
+.bigbtn{position:relative;border-radius:22px;padding:18px 20px;font-size:24px;font-weight:900;background:var(--glass2);border:1px solid var(--stroke);backdrop-filter:blur(10px);
+  transition:transform .15s;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.bigbtn:hover{transform:translateY(-3px) scale(1.02)}
+.bigbtn:active{transform:scale(.97)}
+.bigbtn .em{font-size:32px}
+.primary{background:linear-gradient(135deg,#21e07a,#0aa85a);font-size:36px;padding:22px;box-shadow:0 10px 0 #067a40,0 16px 40px rgba(33,224,122,.45);border:none}
+.primary:active{box-shadow:0 4px 0 #067a40;transform:translateY(6px)}
+.badge{position:absolute;top:-8px;left:-8px;background:var(--pink);font-size:14px;border-radius:999px;padding:3px 10px;font-weight:900;box-shadow:0 0 14px var(--pink)}
+
+.head{display:flex;align-items:center;gap:14px;padding:16px 22px}
+.head h2{font-size:clamp(26px,4vw,40px);font-weight:900}
+.back{background:var(--glass2);border:1px solid var(--stroke);border-radius:14px;padding:10px 18px;font-size:20px;font-weight:700}
+.panel{max-width:1150px;margin:0 auto;padding:0 20px 40px}
+
+/* setup */
+.tabs{display:flex;gap:12px;margin-bottom:14px}
+.tab{flex:1;border-radius:18px;padding:16px;font-size:26px;font-weight:900;background:var(--glass);border:2px solid var(--stroke)}
+.tab.sel{background:linear-gradient(135deg,rgba(34,230,255,.3),rgba(123,92,255,.3));border-color:var(--neon);box-shadow:0 0 0 4px rgba(34,230,255,.2)}
+.leagues{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.league{border-radius:22px;padding:18px;text-align:right;background:var(--glass);border:2px solid var(--stroke);transition:.2s;position:relative;overflow:hidden}
+.league .t{font-size:22px;font-weight:900}
+.league .d{opacity:.85;margin-top:6px;font-size:15px}
+.league .ex{font-size:26px;font-weight:900;margin-top:8px;color:var(--neon)}
+.league .st{margin-top:6px;font-size:20px;letter-spacing:2px}
+.league .ico{position:absolute;left:12px;top:10px;font-size:30px;opacity:.9}
+.league.sel{border-color:var(--lime);background:rgba(182,255,59,.15);box-shadow:0 0 0 4px rgba(182,255,59,.25),0 10px 30px rgba(0,0,0,.4);transform:translateY(-3px)}
+.ops{display:flex;gap:12px;margin:18px 0 0;flex-wrap:wrap}
+.op{flex:1;min-width:150px;border-radius:18px;padding:14px;font-size:22px;font-weight:900;background:var(--glass);border:2px solid var(--stroke)}
+.op.sel{border-color:var(--neon);background:rgba(34,230,255,.18);box-shadow:0 0 0 4px rgba(34,230,255,.2)}
+.setup-bottom{display:flex;align-items:center;gap:20px;flex-wrap:wrap;justify-content:space-between;background:var(--glass);border:1px solid var(--stroke);border-radius:22px;padding:16px 20px;margin-top:20px}
+.kickerpick{display:flex;align-items:center;gap:14px;font-size:18px}
+.lbl{font-size:20px;font-weight:700;margin:16px 0 10px;opacity:.9}
+
+/* cards */
+.fcard{--w:180px;width:var(--w);aspect-ratio:3/4.3;border-radius:calc(var(--w)*.09);position:relative;overflow:hidden;color:#1b1203;
+  box-shadow:0 10px 28px rgba(0,0,0,.45),inset 0 0 0 3px rgba(255,255,255,.35);font-size:calc(var(--w)*.075);flex:none}
+.fcard.bronze{background:linear-gradient(160deg,#ffd9b0,#c98848 45%,#7d4a1f)}
+.fcard.silver{background:linear-gradient(160deg,#ffffff,#b9c3d2 45%,#6d7889)}
+.fcard.gold{background:linear-gradient(160deg,#fff6c4,#ffcf3d 45%,#b07a05)}
+.fcard.legend{color:#fff;background:linear-gradient(135deg,#ff3cac,#784ba0 35%,#2b86c5 65%,#22e6ff)}
+.fcard.legend::after,.fcard.gold::after{content:"";position:absolute;inset:-40%;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.5) 50%,transparent 60%);animation:shine 3.2s ease-in-out infinite;pointer-events:none}
+@keyframes shine{0%{transform:translateX(60%)}60%,100%{transform:translateX(-60%)}}
+.fcard .rt{position:absolute;top:4%;right:7%;text-align:center;line-height:1;z-index:2}
+.fcard .rt b{display:block;font-size:2.5em;font-weight:900}
+.fcard .rt span{font-size:.85em;font-weight:700}
+.fcard .crest{position:absolute;top:4.5%;left:6%;width:22%;z-index:3;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
+.fcard .pic{position:absolute;top:3%;left:10%;width:80%;height:64%;object-fit:contain;object-position:center 35%;z-index:1;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}
+.fcard .nm{position:absolute;top:63.5%;left:0;right:0;text-align:center;font-weight:900;font-size:1.08em;z-index:2;padding:0 5%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fcard .tm{position:absolute;top:72%;left:0;right:0;text-align:center;font-weight:700;font-size:.72em;z-index:2;opacity:.85;white-space:nowrap}
+.fcard .sts{position:absolute;top:78.5%;left:7%;right:7%;display:flex;justify-content:space-between;border-top:2px solid rgba(0,0,0,.2);padding-top:3%;z-index:2}
+.fcard.legend .sts{border-color:rgba(255,255,255,.4)}
+.fcard .sts div{text-align:center;font-size:.72em;font-weight:700;line-height:1.15}
+.fcard .sts b{display:block;font-size:1.35em;font-weight:900}
+.fcard .rar{position:absolute;bottom:2.5%;left:0;right:0;text-align:center;font-size:.62em;font-weight:900;letter-spacing:1px;opacity:.75;z-index:2}
+.fcard.locked{background:linear-gradient(160deg,#2a3156,#151a35);box-shadow:inset 0 0 0 3px rgba(255,255,255,.12)}
+.fcard.locked .pic{filter:brightness(0) opacity(.35)}
+.fcard.locked .q{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:3.4em;font-weight:900;color:rgba(255,255,255,.35);z-index:3}
+.fcard .cnt,.fcard .kk{position:absolute;bottom:13%;left:6%;z-index:4;border-radius:999px;padding:.1em .5em;font-size:.75em;font-weight:900}
+.fcard .cnt{background:rgba(0,0,0,.6);color:#fff}
+.fcard .kk{background:var(--lime);color:#063}
+.album{display:flex;flex-wrap:wrap;gap:18px;justify-content:center}
+.album .fcard{cursor:pointer;transition:transform .2s}
+.album .fcard:hover{transform:translateY(-6px) rotate(-1deg)}
+.album-hint{text-align:center;opacity:.8;margin-bottom:16px;font-size:18px}
+.progress-line{max-width:520px;margin:0 auto 18px}
+
+/* match stage */
+#match{background:#000;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100vw,calc(100dvh*16/9));aspect-ratio:16/9;container-type:size;overflow:hidden;
+  background:url(assets/stadium.png) center/100% 100%}
+#stage .abs{position:absolute}
+.sprite{background-repeat:no-repeat;pointer-events:none}
+#keeper{z-index:3}
+#kicker{z-index:7}
+#ball{height:4.4%;left:50%;top:78.4%;transform:translateX(-50%);z-index:6;filter:drop-shadow(0 4px 4px rgba(0,0,0,.45))}
+#ballShadow{left:50%;top:82.2%;width:3.6%;height:1%;transform:translateX(-50%);background:radial-gradient(rgba(0,0,0,.55),transparent 70%);z-index:5;border-radius:50%}
+.target{position:absolute;min-width:12.5cqh;height:12.5cqh;padding:0 2.2cqh;transform:translate(-50%,-50%);border-radius:7cqh;z-index:8;font-size:7.2cqh;font-weight:900;white-space:nowrap;
+  background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.35),rgba(10,20,60,.8) 60%);border:.7cqh solid var(--neon);
+  box-shadow:0 0 2.5cqh var(--neon),inset 0 0 2cqh rgba(34,230,255,.5);display:flex;align-items:center;justify-content:center;
+  animation:pulse 1.4s ease-in-out infinite;transition:opacity .3s,transform .2s;text-shadow:0 .4cqh 1cqh rgba(0,0,0,.6)}
+.target.word{font-size:5.4cqh;height:11cqh}
+.target:hover{transform:translate(-50%,-50%) scale(1.1)}
+.target.off{opacity:.18;pointer-events:none;filter:grayscale(1)}
+.target.right{border-color:var(--lime);box-shadow:0 0 4cqh var(--lime);background:radial-gradient(circle,rgba(182,255,59,.5),rgba(10,60,20,.85))}
+.target.hide{opacity:0;pointer-events:none}
+@keyframes pulse{50%{box-shadow:0 0 4.5cqh var(--neon),inset 0 0 2cqh rgba(34,230,255,.6)}}
+
+#qboard{top:3%;left:50%;transform:translateX(-50%);z-index:9;display:flex;align-items:center;gap:2cqh;padding:1.6cqh 3cqh;border-radius:3cqh;max-width:66%;
+  background:linear-gradient(135deg,rgba(10,20,60,.9),rgba(30,10,70,.9));border:.3cqh solid rgba(255,255,255,.25);box-shadow:0 1.5cqh 4cqh rgba(0,0,0,.5);backdrop-filter:blur(6px)}
+#qtext{font-size:9.5cqh;font-weight:900;display:flex;gap:1.6cqh;align-items:center;letter-spacing:.2cqh}
+#qtext.math{direction:ltr}
+#qtext.lang{font-size:5.6cqh;letter-spacing:0;display:block;line-height:1.35;text-align:center}
+#qtext .opr{color:var(--neon)}
+#qtext .hl{color:var(--gold)}
+#qtext .qm{display:inline-flex;align-items:center;justify-content:center;min-width:9cqh;height:10cqh;border-radius:2cqh;background:var(--gold);color:#3b2600;animation:qm 1s ease-in-out infinite}
+#qtext .blank{display:inline-block;min-width:14cqh;border-bottom:.8cqh solid var(--gold);margin:0 1cqh;animation:qm 1s ease-in-out infinite}
+@keyframes qm{50%{transform:scale(1.08) rotate(-3deg)}}
+#speak{width:8cqh;height:8cqh;border-radius:50%;background:rgba(255,255,255,.15);font-size:4.2cqh;flex:none}
+#qlabel{position:absolute;top:-2.6cqh;right:3cqh;background:var(--pink);font-size:2.6cqh;font-weight:900;padding:.4cqh 1.6cqh;border-radius:1cqh;white-space:nowrap}
+
+#scorebug{top:3%;right:2%;z-index:9;background:rgba(7,13,36,.85);border:.3cqh solid rgba(255,255,255,.2);border-radius:2cqh;padding:1.4cqh 2cqh;min-width:24cqh}
+#scorebug .g{font-size:3.4cqh;font-weight:700;opacity:.8}
+#scorebug .gn{font-size:7cqh;font-weight:900;line-height:1;color:var(--lime)}
+#dots{display:grid;grid-template-columns:repeat(5,1fr);gap:.8cqh;margin-top:1cqh}
+#dots i{width:2.8cqh;height:2.8cqh;border-radius:50%;background:rgba(255,255,255,.18);display:block;transition:.3s}
+#dots i.now{background:#fff;box-shadow:0 0 1.5cqh #fff;animation:qm 1s infinite}
+#dots i.g1{background:var(--gold);box-shadow:0 0 1.2cqh var(--gold)}
+#dots i.g2{background:var(--lime)}
+#dots i.m{background:#7c86a8}
+#hudL{top:3%;left:2%;z-index:9;display:flex;flex-direction:column;gap:1.4cqh;align-items:flex-start}
+.hchip{background:rgba(7,13,36,.85);border:.3cqh solid rgba(255,255,255,.2);border-radius:999px;padding:1cqh 2.2cqh;font-size:4cqh;font-weight:900;display:flex;gap:1cqh;align-items:center}
+#streak{transition:.3s;opacity:.35}
+#streak.on{opacity:1;background:linear-gradient(135deg,#ff7a00,#ff2d55);box-shadow:0 0 3cqh #ff5a00;animation:qm .8s infinite}
+#pause{width:7cqh;height:7cqh;border-radius:50%;background:rgba(7,13,36,.85);border:.3cqh solid rgba(255,255,255,.2);font-size:3.4cqh}
+#banner{left:0;right:0;top:28%;text-align:center;z-index:12;pointer-events:none;opacity:0}
+#banner .big{font-size:17cqh;font-weight:900;font-style:italic;line-height:1;background:linear-gradient(180deg,#fff,var(--gold) 55%,#ff7a00);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1cqh 2cqh rgba(0,0,0,.7))}
+#banner .big.soft{font-size:10cqh;background:linear-gradient(180deg,#fff,var(--neon));-webkit-background-clip:text;background-clip:text}
+#banner .small{display:inline-block;margin-top:1.5cqh;font-size:5cqh;font-weight:900;background:rgba(7,13,36,.88);padding:1cqh 3cqh;border-radius:2cqh;border:.3cqh solid rgba(255,255,255,.25)}
+#banner.show{animation:bannerIn 1.8s cubic-bezier(.2,1.4,.4,1) forwards}
+#banner.stay{animation:bannerStay .5s cubic-bezier(.2,1.4,.4,1) forwards}
+@keyframes bannerIn{0%{opacity:0;transform:scale(.3) rotate(-8deg)}15%{opacity:1;transform:scale(1.1) rotate(2deg)}25%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:scale(1.05)}}
+@keyframes bannerStay{0%{opacity:0;transform:scale(.5)}100%{opacity:1;transform:scale(1)}}
+#hint{right:2%;bottom:3%;width:50%;z-index:10;background:rgba(7,13,36,.93);border:.4cqh solid var(--gold);border-radius:2.5cqh;padding:1.6cqh 2.2cqh;display:none;box-shadow:0 1cqh 4cqh rgba(0,0,0,.6)}
+#hint.show{display:block;animation:bannerStay .4s ease}
+#hint .ht{font-size:3.6cqh;font-weight:900;color:var(--gold);margin-bottom:.8cqh;line-height:1.3}
+#hint .hx{font-size:3.4cqh;line-height:1.45}
+#hint .hx b{color:var(--lime)}
+#hint svg{width:100%;height:auto;display:block}
+#coinfly{direction:ltr;z-index:20;font-size:6cqh;font-weight:900;color:var(--gold);pointer-events:none;opacity:0;text-shadow:0 .5cqh 1cqh rgba(0,0,0,.7)}
+#flash{inset:0;background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.7),transparent 60%);opacity:0;z-index:11;pointer-events:none}
+#netflash{z-index:2;pointer-events:none;opacity:0;background:radial-gradient(ellipse,rgba(255,255,255,.8),transparent 70%)}
+.shake{animation:shake .45s}
+@keyframes shake{20%{transform:translate(-50%,-50%) translate(.6%,.3%)}40%{transform:translate(-50%,-50%) translate(-.6%,-.2%)}60%{transform:translate(-50%,-50%) translate(.4%,.2%)}80%{transform:translate(-50%,-50%) translate(-.2%,0)}}
+#rotate{display:none}
+@media (orientation:portrait) and (max-width:700px){#rotate{display:flex;position:fixed;bottom:12px;left:12px;right:12px;z-index:50;background:rgba(7,13,36,.9);border:1px solid var(--stroke);border-radius:14px;padding:10px;font-size:16px;justify-content:center}}
+
+/* result */
+.result{display:flex;flex-direction:column;align-items:center;gap:16px;padding:30px 20px;text-align:center}
+.result h2{font-size:clamp(40px,7vw,80px);font-weight:900;font-style:italic;background:linear-gradient(180deg,#fff,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.stars{display:flex;gap:16px;font-size:clamp(60px,10vw,110px)}
+.stars span{filter:grayscale(1) brightness(.4);transform:scale(.4);transition:all .5s cubic-bezier(.2,1.6,.4,1)}
+.stars span.on{filter:none;transform:scale(1);text-shadow:0 0 30px var(--gold)}
+.sum{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+.sum .chip{font-size:24px;padding:12px 22px}
+.result .msg{font-size:24px;max-width:680px;opacity:.95}
+.result img.trophy{height:140px;animation:float 3s ease-in-out infinite}
+
+/* pack */
+.packzone{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:calc(100vh - 20px);gap:20px;padding:20px}
+.pack{width:230px;height:330px;border-radius:24px;position:relative;cursor:pointer;overflow:hidden;
+  background:linear-gradient(160deg,#22e6ff,#2a3bff 50%,#7b2bff);box-shadow:0 20px 60px rgba(34,230,255,.45),inset 0 0 0 4px rgba(255,255,255,.4);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;animation:float 2.4s ease-in-out infinite}
+.pack.goldp{background:linear-gradient(160deg,#fff3a8,#ffbf1f 50%,#c46a00);box-shadow:0 20px 60px rgba(255,200,61,.55),inset 0 0 0 4px rgba(255,255,255,.5);color:#3b2600}
+.pack::after{content:"";position:absolute;inset:-50%;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.6) 50%,transparent 60%);animation:shine 2.2s infinite}
+.pack img{width:110px;filter:drop-shadow(0 8px 10px rgba(0,0,0,.4))}
+.pack .pt{font-size:28px;font-weight:900;text-align:center;line-height:1.1}
+.pack.shaking{animation:packshake .9s ease-in}
+@keyframes packshake{0%,100%{transform:none}10%{transform:rotate(-4deg) scale(1.02)}20%{transform:rotate(4deg)}30%{transform:rotate(-6deg) scale(1.05)}40%{transform:rotate(6deg)}50%{transform:rotate(-8deg) scale(1.08)}60%{transform:rotate(8deg)}70%{transform:rotate(-10deg) scale(1.12)}80%{transform:rotate(10deg) scale(1.15)}90%{transform:scale(1.3);opacity:.6}}
+.tap{font-size:22px;font-weight:700;opacity:.85;animation:qm 1.2s infinite}
+.reveal{perspective:1200px}
+.reveal .fcard{animation:flipIn 1s cubic-bezier(.2,1.2,.4,1)}
+@keyframes flipIn{0%{transform:rotateY(180deg) scale(.3);opacity:0}60%{opacity:1}100%{transform:none}}
+.rays{position:absolute;inset:-60%;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.12) 0 10deg,transparent 10deg 20deg);animation:spin 18s linear infinite;z-index:-1;border-radius:50%}
+.newtag{font-size:28px;font-weight:900;padding:8px 22px;border-radius:999px;background:var(--pink);box-shadow:0 0 24px var(--pink)}
+.duptag{font-size:22px;font-weight:900;padding:8px 22px;border-radius:999px;background:var(--glass2);border:1px solid var(--stroke)}
+.rartxt{font-size:30px;font-weight:900}
+
+/* shop / trophies */
+.shop{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px;max-width:800px;margin:0 auto}
+.offer{background:var(--glass);border:1px solid var(--stroke);border-radius:24px;padding:22px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+.offer .pack{width:160px;height:230px;animation:none}
+.offer .pack .pt{font-size:20px}
+.offer .pack img{width:80px}
+.offer .od{opacity:.85;font-size:17px}
+.buy{background:linear-gradient(135deg,var(--gold),#ff9a00);color:#3b2600;font-size:24px;font-weight:900;padding:12px 26px;border-radius:16px;box-shadow:0 6px 0 #b86b00}
+.buy:disabled{filter:grayscale(1);opacity:.5;cursor:default}
+.achs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.ach{display:flex;gap:14px;align-items:center;background:var(--glass);border:1px solid var(--stroke);border-radius:18px;padding:14px}
+.ach img{width:56px;flex:none}
+.ach.no img{filter:grayscale(1) brightness(.4)}
+.ach.no{opacity:.6}
+.ach .at{font-size:20px;font-weight:900}
+.ach .ad{font-size:15px;opacity:.85}
+.stats{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0 24px}
+
+#toast{position:fixed;top:18px;left:50%;transform:translate(-50%,-150%);z-index:100;display:flex;gap:12px;align-items:center;background:linear-gradient(135deg,#1d2b6b,#3a1d6b);border:2px solid var(--gold);border-radius:20px;padding:12px 22px;font-size:20px;font-weight:900;transition:transform .5s cubic-bezier(.2,1.4,.4,1);box-shadow:0 12px 40px rgba(0,0,0,.5)}
+#toast.show{transform:translate(-50%,0)}
+#toast img{width:46px}
+/* gifts, goals, parents link */
+#modal{position:fixed;inset:0;z-index:95;display:none;align-items:center;justify-content:center;background:rgba(3,6,20,.75);backdrop-filter:blur(6px)}
+#modal.show{display:flex;animation:fadeIn .3s}
+#modal .box{background:linear-gradient(160deg,#1d2b6b,#3a1d6b);border:3px solid var(--gold);border-radius:28px;padding:30px 34px;max-width:min(560px,92vw);text-align:center;display:flex;flex-direction:column;gap:16px;align-items:center;box-shadow:0 20px 80px rgba(0,0,0,.6)}
+#modal .gicon{font-size:90px;animation:float 2s ease-in-out infinite}
+#modal h3{font-size:34px;font-weight:900}
+#modal .gmsg{font-size:24px;background:rgba(255,255,255,.1);border-radius:16px;padding:12px 18px}
+.goalStrip{display:flex;flex-direction:column;gap:10px;width:min(620px,94vw)}
+.goal{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,rgba(255,200,61,.18),rgba(255,79,163,.15));border:2px solid rgba(255,200,61,.6);border-radius:20px;padding:10px 16px}
+.goal .ge{font-size:38px}
+.goal .gt{font-size:18px;font-weight:900}
+.goal .gs{font-size:14px;opacity:.85}
+.goal .xpbar{height:14px}
+.goal .xpbar i{background:linear-gradient(90deg,var(--gold),#ff8a00);box-shadow:0 0 12px var(--gold)}
+.parentsLink{opacity:.55;font-size:15px;background:none;text-decoration:underline;margin-top:4px}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+
+<!-- HOME -->
+<section class="screen active" id="home">
+  <div class="topbar">
+    <div class="chip lvl"><div style="flex:1"><div class="name" id="lvlName"></div><div class="xpbar"><i id="xpFill"></i></div></div><b id="lvlNum" style="font-size:26px"></b></div>
+    <div class="spacer"></div>
+    <div class="chip"><span class="ic">🪙</span><span class="coins"></span></div>
+    <div class="chip"><span class="ic">🃏</span><span id="cardCount"></span></div>
+    <button class="iconbtn" id="musicBtn" title="מוזיקה">🎵</button>
+    <button class="iconbtn" id="soundBtn" title="צלילים"></button>
+  </div>
+  <div class="home-wrap">
+    <div class="logo"><div class="l1">גביע האלופות</div><div class="l2">של יהלי</div><div class="sub">בועטים, פותרים, אוספים קלפים וזוכים בגביע!</div></div>
+    <div class="hero"><img class="trophy" src="assets/trophy.png" alt=""><img class="kick" id="heroKicker" alt=""><img class="ball" src="assets/ball.png" alt=""></div>
+    <div class="goalStrip" id="goalStrip"></div>
+    <div class="menu">
+      <button class="bigbtn primary play" data-go="setup"><span class="em">⚽</span> למגרש!</button>
+      <button class="bigbtn" data-go="album"><span class="em">🃏</span> האלבום</button>
+      <button class="bigbtn" data-go="shop"><span class="em">🎁</span> חבילות<span class="badge" id="shopBadge" style="display:none">!</span></button>
+      <button class="bigbtn" data-go="trophies"><span class="em">🏆</span> גביעים</button>
+    </div>
+    <button class="parentsLink" onclick="location.href='parent.html'">👨‍👩‍👦 אזור הורים</button>
+  </div>
+</section>
+
+<!-- SETUP -->
+<section class="screen" id="setup">
+  <div class="head"><button class="back" data-go="home">→ חזרה</button><h2>מה מתאמנים היום?</h2></div>
+  <div class="panel">
+    <div class="tabs"><button class="tab" data-area="math">🔢 חשבון</button><button class="tab" data-area="lang">📚 עברית</button></div>
+    <div class="leagues" id="leagues"></div>
+    <div class="ops" id="ops">
+      <button class="op" data-op="+">➕ חיבור</button>
+      <button class="op" data-op="-">➖ חיסור</button>
+      <button class="op" data-op="mix">➕➖ גם וגם</button>
+    </div>
+    <div class="setup-bottom">
+      <div class="kickerpick"><div id="kickerMini"></div><div><div style="opacity:.8">הבועט שלך:</div><b id="kickerName" style="font-size:22px"></b><div><button class="back" style="margin-top:6px;font-size:16px;padding:6px 12px" data-go="album">החלפה 🔄</button></div></div></div>
+      <button class="bigbtn primary" id="startBtn" style="font-size:30px;padding:18px 36px">📣 שריקת פתיחה!</button>
+    </div>
+  </div>
+</section>
+
+<!-- MATCH -->
+<section class="screen" id="match">
+  <div id="stage">
+    <div class="abs" id="netflash"></div>
+    <div class="abs sprite" id="keeper"></div>
+    <div class="abs" id="ballShadow"></div>
+    <div class="abs sprite" id="kicker"></div>
+    <img class="abs" id="ball" src="assets/ball.png" alt="">
+    <div id="targets"></div>
+    <div class="abs" id="qboard"><span id="qlabel"></span><div id="qtext"></div><button id="speak" title="הקראה">🔊</button></div>
+    <div class="abs" id="scorebug"><div class="g">שערים</div><div class="gn" id="goalsN">0</div><div id="dots"></div></div>
+    <div class="abs" id="hudL"><button id="pause" title="יציאה">✖</button><div class="hchip">🪙 <span id="mCoins">0</span></div><div class="hchip" id="streak">🔥 <span id="streakN">0</span></div></div>
+    <div class="abs" id="banner"><div class="big" id="bBig"></div><div class="small" id="bSmall"></div></div>
+    <div class="abs" id="hint"><div class="ht" id="hintT"></div><div id="hintBody"></div></div>
+    <div class="abs" id="coinfly"></div>
+    <div class="abs" id="flash"></div>
+  </div>
+  <div id="rotate">📱 לחוויה הכי טובה — סובב את המסך לרוחב</div>
+</section>
+
+<!-- RESULT -->
+<section class="screen" id="result">
+  <div class="result">
+    <img class="trophy" src="assets/trophy.png" alt="">
+    <h2 id="rTitle"></h2>
+    <div class="stars" id="rStars"><span>⭐</span><span>⭐</span><span>⭐</span></div>
+    <div class="msg" id="rMsg"></div>
+    <div class="sum" id="rSum"></div>
+    <button class="bigbtn primary" id="openPackBtn" style="margin-top:10px">🎁 פתיחת חבילת פרס!</button>
+  </div>
+</section>
+
+<section class="screen" id="pack"><div class="packzone" id="packZone"></div></section>
+
+<section class="screen" id="album">
+  <div class="head"><button class="back" data-go="home">→ חזרה</button><h2>האלבום שלי <span id="albumCount" style="opacity:.7"></span></h2></div>
+  <div class="panel">
+    <div class="progress-line"><div class="xpbar" style="height:16px"><i id="albumFill"></i></div></div>
+    <div class="album-hint">לחץ על קלף כדי לבחור אותו לבועט שלך ⚽</div>
+    <div class="album" id="albumGrid"></div>
+  </div>
+</section>
+
+<section class="screen" id="shop">
+  <div class="head"><button class="back" data-go="home">→ חזרה</button><h2>חבילות קלפים</h2><div class="spacer"></div><div class="chip"><span class="ic">🪙</span><span class="coins"></span></div></div>
+  <div class="panel"><div class="shop" id="shopGrid"></div>
+    <p style="text-align:center;margin-top:22px;opacity:.8;font-size:18px">מרוויחים מטבעות על כל גול, על רצפים 🔥 ועל גביעים 🏆</p></div>
+</section>
+
+<section class="screen" id="trophies">
+  <div class="head"><button class="back" data-go="home">→ חזרה</button><h2>חדר הגביעים</h2></div>
+  <div class="panel"><div class="stats" id="statsRow"></div><div class="achs" id="achGrid"></div></div>
+</section>
+
+<div id="toast"></div>
+<div id="modal"><div class="box" id="modalBox"></div></div>
+<canvas id="confetti"></canvas>
+
+<script src="assets/anim/sprites.js"></script>
+<script src="gamedata.js"></script>
+<script>
+
+const SYN = [['שמח','עליז'],['גדול','ענק'],['קטן','זעיר'],['מהיר','זריז'],['יפה','נאה'],['חכם','נבון'],['מכונית','רכב'],['אוכל','מזון'],
+  ['צועק','צורח'],['מסתכל','מביט'],['חזק','חסון'],['מפחד','חושש'],['סוף','סיום'],['התחלה','פתיחה'],['מתנה','שי'],['חבר','ידיד'],
+  ['שקט','דממה'],['קופץ','מנתר'],['עייף','תשוש'],['חם','לוהט'],['קר','צונן'],['כועס','רוגז'],['עוזר','מסייע'],['רץ','דוהר'],['ילד','נער'],['שולח','מעביר']];
+const OPP = [['גדול','קטן'],['גבוה','נמוך'],['חם','קר'],['יום','לילה'],['שמח','עצוב'],['מהיר','איטי'],['פתוח','סגור'],['למעלה','למטה'],
+  ['ארוך','קצר'],['חזק','חלש'],['כבד','קל'],['רטוב','יבש'],['מלא','ריק'],['ישן','חדש'],['נקי','מלוכלך'],['רחוק','קרוב'],['ראשון','אחרון'],
+  ['עולה','יורד'],['נכנס','יוצא'],['צוחק','בוכה'],['שחור','לבן'],['ימין','שמאל'],['קדימה','אחורה'],['רך','קשה'],['הרבה','מעט'],['לפני','אחרי'],
+  ['מתוק','מר'],['צעיר','זקן'],['מנצח','מפסיד'],['שואל','עונה']];
+const GEN = [['ילד','ילדה','ילדים','ילדות'],['תלמיד','תלמידה','תלמידים','תלמידות'],['שחקן','שחקנית','שחקנים','שחקניות'],['חבר','חברה','חברים','חברות'],
+  ['כלב','כלבה','כלבים','כלבות'],['סוס','סוסה','סוסים','סוסות'],['מלך','מלכה','מלכים','מלכות'],['נסיך','נסיכה','נסיכים','נסיכות'],
+  ['רופא','רופאה','רופאים','רופאות'],['שוטר','שוטרת','שוטרים','שוטרות'],['דוד','דודה','דודים','דודות'],['זמר','זמרת','זמרים','זמרות'],
+  ['נהג','נהגת','נהגים','נהגות'],['גנן','גננת','גננים','גננות'],['חתול','חתולה','חתולים','חתולות'],['כדורגלן','כדורגלנית','כדורגלנים','כדורגלניות'],
+  ['מלצר','מלצרית','מלצרים','מלצריות'],['טבח','טבחית','טבחים','טבחיות'],['תרנגול','תרנגולת','תרנגולים','תרנגולות'],['גדול','גדולה','גדולים','גדולות'],
+  ['קטן','קטנה','קטנים','קטנות'],['רץ','רצה','רצים','רצות'],['שמח','שמחה','שמחים','שמחות'],['אוכל','אוכלת','אוכלים','אוכלות'],['כותב','כותבת','כותבים','כותבות'],
+  ['מאמן','מאמנת','מאמנים','מאמנות'],['שופט','שופטת','שופטים','שופטות'],['חזק','חזקה','חזקים','חזקות']];
+const PLU = [['כדור','כדורים'],['שער','שערים'],['ילד','ילדים'],['ספר','ספרים'],['עיפרון','עפרונות'],['שולחן','שולחנות'],['כיסא','כיסאות'],
+  ['ציפור','ציפורים'],['עין','עיניים'],['רגל','רגליים'],['יד','ידיים'],['נעל','נעליים'],['בית','בתים'],['עץ','עצים'],['פרח','פרחים'],
+  ['חלון','חלונות'],['דלת','דלתות'],['מכונית','מכוניות'],['כוכב','כוכבים'],['שחקן','שחקנים'],['אצבע','אצבעות'],['אוזן','אוזניים'],
+  ['תפוח','תפוחים'],['ביצה','ביצים'],['גביע','גביעים'],['קלף','קלפים'],['חולצה','חולצות'],['מגרש','מגרשים'],['כובע','כובעים'],['משחק','משחקים']];
+const SENT = [
+  ['השוער ___ את הכדור.','תפס','אכל','ישן'], ['יהלי ___ גול מדהים!','בעט','שתה','קרא'], ['בבוקר אני ___ שיניים.','מצחצח','בועט','מצייר'],
+  ['החתול ___ חלב.','שותה','כותב','שר'], ['בחורף ___ גשם.','יורד','עולה','קופץ'], ['הציפור ___ בשמיים.','עפה','שוחה','נוסעת'],
+  ['הדג ___ בים.','שוחה','עף','רץ'], ['אני ___ ספר בספרייה.','קורא','שותה','בועט'], ['השמש ___ ביום.','זורחת','ישנה','שוחה'],
+  ['אמא ___ עוגה טעימה.','אפתה','בעטה','שחתה'], ['הקהל ___ כשהיה גול.','הריע','ישן','שתק'], ['בלילה אנחנו ___ במיטה.','ישנים','רצים','שוחים'],
+  ['השופט ___ במשרוקית.','שרק','אכל','צייר'], ['יהלי לבש ___ של הקבוצה.','חולצה','מזלג','עוגה'], ['הכלב ___ על הדוור.','נבח','שר','צייר'],
+  ['אני ___ ידיים לפני האוכל.','שוטף','בועט','זורק'], ['בקיץ מזג האוויר ___.','חם','קר','מושלג'], ['הפרה נותנת ___.','חלב','מיץ','לחם'],
+  ['הכדור ___ לתוך השער.','נכנס','ישן','אכל'], ['אבא נוהג ב___.','מכונית','כוס','עיפרון'], ['התפוח ___ מהעץ.','נפל','שחה','כתב'],
+  ['אני שותה ___ כשאני צמא.','מים','חול','נעליים'], ['השחקן ___ את הכדור לחבר שלו.','מסר','אכל','קרא'], ['בגן החיות ראינו ___ גדול.','פיל','שולחן','עיפרון'],
+  ['לפני שחוצים כביש ___ לשני הצדדים.','מסתכלים','שוחים','ישנים'], ['הפרח ___ בגינה.','צומח','נובח','נוסע'], ['בסוף המשחק כולם ___ ידיים.','לחצו','אכלו','שתו'],
+  ['הירח ___ בלילה.','מאיר','בועט','שוחה'], ['המאמן ___ לשחקנים מה לעשות.','הסביר','אכל','צייר'], ['יהלי ___ את הגביע למעלה!','הרים','שתה','שבר'],
+  ['הכדורגלן רץ ___ על המגרש.','מהר','רטוב','מתוק'], ['כשקר בחוץ אני לובש ___.','מעיל','בגד ים','סנדלים'],
+];
+const PRAISE = ['כל הכבוד!','איזה גול!','תשובה מושלמת!','בעיטה של אלופים!','הקהל משתגע!','מדהים!','פגיעה בול!','אתה תותח!','וואו! איזו בעיטה!','אין עליך!','אלוף אמיתי!','יהלי, אתה כוכב!'];
+const RETRY = ['כמעט! נסה שוב 💪','השוער עצר — עוד ניסיון!','לא נורא! הנה רמז 👇','עוד בעיטה אחת — אתה יכול!'];
+
+/* =====================================================================
+   STATE
+===================================================================== */
+const KEY='yahli-cup-v2';
+const today = () => new Date().toISOString().slice(0,10);
+const defaultState = () => ({
+  coins:30, xp:0, cards:{c1:1,c2:1,c3:1}, kicker:'c1', stars:{}, ach:{}, played:{},
+  stats:{answered:0,correct:0,goals:0,matches:0,best:0}, lastDaily:'', sound:true, music:true, pendingPacks:0,
+  log:[], sessions:[], goalsSeen:{}
+});
+let S = Object.assign(defaultState(), JSON.parse(localStorage.getItem(KEY)||'null') || {});
+
+/* ---- storage: always localStorage; when served by the home server (Raspberry Pi) also synced to it,
+        so the parent panel on any device in the house sees the same data ---- */
+let SERVER = false, pushTimer = null;
+function pushState(){ if(!SERVER) return; clearTimeout(pushTimer);
+  pushTimer = setTimeout(()=>fetch('api/state',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({state:S})}).catch(()=>{}), 400); }
+const save = () => { localStorage.setItem(KEY, JSON.stringify(S)); pushState(); };
+async function syncBoot(){
+  try{
+    const r = await fetch('api/state',{cache:'no-store'}); if(!r.ok) throw 0;
+    const d = await r.json(); SERVER = true;
+    if(d.state) S = Object.assign(defaultState(), d.state);
+    else if(d.reset) S = defaultState();
+    save();
+  }catch(e){ SERVER = false; }
+}
+/* parent-side data (gifts + real-life prize goals): server when available, else this device */
+const PKEY = 'yahli-parent';
+const localParent = () => JSON.parse(localStorage.getItem(PKEY)||'null') || {gifts:[],goals:[]};
+async function parentData(){
+  if(SERVER){ try{ return await (await fetch('api/child',{cache:'no-store'})).json(); }catch(e){} }
+  const P = localParent(); return {gifts:P.gifts.filter(g=>!g.claimed), goals:P.goals.filter(g=>!g.done)};
+}
+async function parentMark(kind, id){
+  if(SERVER){ try{ await fetch(kind==='gift'?'api/gift/claim':'api/goal/done',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})}); return; }catch(e){} }
+  const P = localParent(); (kind==='gift'?P.gifts:P.goals).forEach(g=>{ if(g.id===id){ if(kind==='gift') g.claimed=Date.now(); else g.done=Date.now(); } });
+  localStorage.setItem(PKEY, JSON.stringify(P));
+}
+const metricValue = m => m==='goals' ? S.stats.goals : m==='correct' ? S.stats.correct : m==='cards' ? Object.keys(S.cards).filter(k=>S.cards[k]>0).length
+  : m==='stars' ? Object.values(S.stars).reduce((a,b)=>a+b,0) : m==='matches' ? S.stats.matches : 0;
+const METRIC = {goals:'גולים', correct:'תשובות נכונות', cards:'קלפים באלבום', stars:'כוכבים', matches:'משחקים'};
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const rnd = (a,b) => a + Math.floor(Math.random()*(b-a+1));
+const pick = a => a[Math.floor(Math.random()*a.length)];
+const shuffle = a => { for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]} return a; };
+const wait = ms => new Promise(r=>setTimeout(r,ms));
+const level = () => Math.floor(S.xp/XP_PER)+1;
+const levelName = () => LEVELS[Math.min(LEVELS.length-1, level()-1)];
+const owned = () => Object.keys(S.cards).filter(k=>S.cards[k]>0);
+const plus = n => `<bdi dir="ltr">+${n}</bdi>`;
+
+/* =====================================================================
+   AUDIO — effects + lobby music (all synthesized, no files)
+===================================================================== */
+let AC=null, NOISE=null;
+function ac(){ if(!AC){ AC = new (window.AudioContext||window.webkitAudioContext)(); const n=AC.sampleRate; NOISE=AC.createBuffer(1,n,n); const d=NOISE.getChannelData(0); for(let i=0;i<n;i++) d[i]=Math.random()*2-1; }
+  if(AC.state==='suspended') AC.resume(); return AC; }
+function tone(f, d=.15, type='sine', v=.2, t0=0, f2=null, dest=null, at=null){
+  const a=ac(), t=at ?? a.currentTime+t0;
+  const o=a.createOscillator(), g=a.createGain(); o.type=type; o.frequency.setValueAtTime(f,t);
+  if(f2) o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v,t+.01); g.gain.exponentialRampToValueAtTime(.001,t+d);
+  o.connect(g).connect(dest||a.destination); o.start(t); o.stop(t+d+.05);
+}
+function hit(t, d, v, type, freq, dest){ // filtered noise burst (drums)
+  const a=ac(), s=a.createBufferSource(); s.buffer=NOISE; const f=a.createBiquadFilter(); f.type=type; f.frequency.value=freq;
+  const g=a.createGain(); g.gain.setValueAtTime(v,t); g.gain.exponentialRampToValueAtTime(.001,t+d);
+  s.connect(f).connect(g).connect(dest); s.start(t); s.stop(t+d+.02);
+}
+const sfx = (fn) => (...a) => { if(S.sound) fn(...a); };
+const SFX = {
+  kick: sfx(()=>{ tone(160,.18,'sine',.5,0,45); }),
+  whistle: sfx(()=>{ for(let i=0;i<2;i++){ tone(2800,.18,'sine',.1,i*.25,2600); tone(2830,.18,'sine',.05,i*.25); } }),
+  goal: sfx(()=>{ [523,659,784,1047,1319].forEach((f,i)=>tone(f,.3,'triangle',.16,i*.08)); [1047,1319,1568].forEach(f=>tone(f,.6,'sine',.07,.45)); }),
+  coin: sfx(()=>{ tone(988,.08,'square',.06); tone(1319,.25,'square',.06,.08); }),
+  save: sfx(()=>{ tone(440,.18,'triangle',.14,0,330); tone(330,.3,'triangle',.11,.16,260); }),
+  click: sfx(()=>{ tone(700,.06,'triangle',.1); }),
+  fanfare: sfx(()=>{ [523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,.3,'triangle',.15,i*.12)); }),
+  reveal: sfx(()=>{ [784,988,1175,1568,1976].forEach((f,i)=>tone(f,.4,'sine',.11,i*.07)); }),
+  shake: sfx(()=>{ for(let i=0;i<8;i++) tone(200+i*60,.08,'square',.04,i*.1); }),
+};
+/* lobby music: upbeat 4-chord loop, 112 bpm, scheduled ahead with a lookahead timer */
+const MUSIC = {
+  on:false, timer:null, step:0, next:0, bus:null,
+  chords:[[60,64,67],[57,60,64],[53,57,60],[55,59,62]], // C Am F G
+  mtof:m=>440*Math.pow(2,(m-69)/12),
+  start(){ if(this.on||!S.music) return; const a=ac(); this.on=true;
+    this.bus=a.createGain(); this.bus.gain.setValueAtTime(0,a.currentTime); this.bus.gain.linearRampToValueAtTime(.55,a.currentTime+1.2); this.bus.connect(a.destination);
+    this.next=a.currentTime+.1; this.step=0; this.timer=setInterval(()=>this.tick(),40); },
+  stop(){ if(!this.on) return; this.on=false; clearInterval(this.timer); const a=ac(), b=this.bus;
+    b.gain.cancelScheduledValues(a.currentTime); b.gain.setValueAtTime(b.gain.value,a.currentTime); b.gain.linearRampToValueAtTime(0,a.currentTime+.5); setTimeout(()=>b.disconnect(),700); },
+  tick(){ const a=ac(), sp=60/112/4;
+    while(this.next < a.currentTime+.15){ this.play(this.step, this.next); this.next+=sp; this.step=(this.step+1)%128; } },
+  play(s, t){ const sp=60/112/4, bar=Math.floor(s/16)%4, b=s%16, ch=this.chords[bar], B=this.bus;
+    if(b%4===0) tone(110,.22,'sine',.5,0,45,B,t);                 // kick
+    if(b===4||b===12) hit(t,.16,.25,'bandpass',1800,B);           // snare
+    if(b%2===0) hit(t,.04,.08,'highpass',7000,B);                 // hi-hat
+    if(b%2===0) tone(this.mtof(ch[0]-24),.2,'triangle',.22,0,null,B,t);   // bass
+    const arp=[0,1,2,1,2,0,1,2]; if(b%2===1 || s>=64){ const n=ch[arp[(b>>1)%8]]+12; tone(this.mtof(n),.18,'square',.035,0,null,B,t); } // arpeggio
+    if(s>=64 && b===0) [0,2,4].forEach((k,i)=>tone(this.mtof([72,76,79,77,76,74,72,74][(bar*2+i)%8]),.35,'triangle',.05,0,null,B,t+i*sp*2)); // little melody
+  },
+};
+function musicForScreen(id){ if(id==='match') MUSIC.stop(); else if(S.music && AC) MUSIC.start(); }
+
+let heVoice=null;
+function loadVoices(){ heVoice = speechSynthesis.getVoices().find(v=>/^(he|iw)/i.test(v.lang)) || null; }
+if('speechSynthesis' in window){ loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+function say(txt){ if(!S.sound||!heVoice) return; speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(txt); u.voice=heVoice; u.lang=heVoice.lang; u.rate=.9; u.pitch=1.05; speechSynthesis.speak(u); }
+
+/* =====================================================================
+   UI
+===================================================================== */
+let current='home';
+function show(id){
+  current=id;
+  $$('.screen').forEach(s=>s.classList.toggle('active', s.id===id));
+  musicForScreen(id);
+  ({home:renderHome, setup:renderSetup, album:renderAlbum, shop:renderShop, trophies:renderTrophies})[id]?.();
+}
+document.addEventListener('click', e=>{ const b=e.target.closest('[data-go]'); if(b){ SFX.click(); show(b.dataset.go); } });
+
+let toastQ=[], toasting=false;
+function toast(html){ toastQ.push(html); if(!toasting) nextToast(); }
+async function nextToast(){
+  if(!toastQ.length){ toasting=false; return; } toasting=true;
+  const t=$('#toast'); t.innerHTML=toastQ.shift(); t.classList.add('show'); SFX.coin();
+  await wait(2600); t.classList.remove('show'); await wait(500); nextToast();
+}
+function refreshTop(){
+  $$('.coins').forEach(e=>e.textContent=S.coins);
+  $('#lvlName').textContent = `רמה ${level()} · ${levelName()}`;
+  $('#lvlNum').textContent = '⭐'+level();
+  $('#xpFill').style.width = ((S.xp % XP_PER)/XP_PER*100)+'%';
+  $('#cardCount').textContent = `${owned().length}/${NCARDS}`;
+  $('#soundBtn').textContent = S.sound ? '🔊' : '🔇';
+  $('#musicBtn').classList.toggle('off', !S.music);
+  $('#shopBadge').style.display = (S.coins>=40) ? '' : 'none';
+}
+$('#soundBtn').onclick = ()=>{ S.sound=!S.sound; save(); refreshTop(); SFX.coin(); };
+$('#musicBtn').onclick = ()=>{ S.music=!S.music; save(); refreshTop(); ac(); S.music ? MUSIC.start() : MUSIC.stop(); };
+
+function cardHTML(c, {locked=false, w=180, extra=''}={}){
+  const W = typeof w==='number' ? w+'px' : w;
+  if(locked) return `<div class="fcard locked" style="--w:${W}" data-id="${c.id}"><img class="pic" src="${c.img}" alt=""><div class="q">?</div><div class="rar" style="color:#fff">${RAR[c.rar]}</div></div>`;
+  return `<div class="fcard ${c.rar}" style="--w:${W}" data-id="${c.id}">
+    <div class="crest">${crestSVG(c.tk)}</div>
+    <div class="rt"><b>${c.rt}</b><span>${c.pos}</span></div>
+    <img class="pic" src="${c.img}" alt="">
+    <div class="nm">${c.name}</div><div class="tm">${c.team}</div>
+    <div class="sts"><div>מהירות<b>${c.st[0]}</b></div><div>בעיטה<b>${c.st[1]}</b></div><div>מסירה<b>${c.st[2]}</b></div></div>
+    <div class="rar">★ ${RAR[c.rar]} ★</div>${extra}</div>`;
+}
+
+function modal(html){ $('#modalBox').innerHTML = html; $('#modal').classList.add('show');
+  return new Promise(res=>{ $$('#modalBox [data-ok]').forEach(b=>b.onclick=()=>{ $('#modal').classList.remove('show'); res(b.dataset.ok); }); }); }
+let parentBusy = false;
+async function checkParent(){
+  if(parentBusy || current!=='home') return; parentBusy = true;
+  try{
+    const P = await parentData();
+    const goals = (P.goals||[]);   // real-life prize goals set by the parents
+    $('#goalStrip').innerHTML = goals.map(g=>{ const v=Math.max(0, metricValue(g.metric)-(g.base||0)), pct=Math.min(100, v/g.target*100);
+      return `<div class="goal"><div class="ge">${g.emoji||'🎁'}</div><div style="flex:1"><div class="gt">המטרה שלך: ${g.target} ${METRIC[g.metric]} → ${String(g.title).replace(/</g,'&lt;')}</div>
+        <div class="xpbar"><i style="width:${pct}%"></i></div><div class="gs">${Math.min(v,g.target)} מתוך ${g.target} — עוד ${Math.max(0,g.target-v)} ואתה שם!</div></div></div>`; }).join('');
+    for(const g of goals){
+      if(metricValue(g.metric)-(g.base||0) >= g.target){
+        await parentMark('goal', g.id); SFX.fanfare(); confetti(300);
+        await modal(`<div class="gicon">${g.emoji||'🏆'}</div><h3>הגעת למטרה!</h3><div class="gmsg">${g.target} ${METRIC[g.metric]} — הרווחת: <b>${String(g.title).replace(/</g,'&lt;')}</b></div><div style="font-size:20px">רוץ לספר לאבא ולאמא! 🎉</div><button class="bigbtn primary" data-ok="1">יש! 🙌</button>`);
+      }
+    }
+    for(const g of (P.gifts||[])){   // gifts sent from the parent panel
+      const from = '<div style="font-size:18px;opacity:.85">מתנה מההורים 💛</div>';
+      const msg = g.msg ? `<div class="gmsg">"${String(g.msg).replace(/</g,'&lt;')}"</div>` : '';
+      await parentMark('gift', g.id);
+      if(g.type==='coins'){
+        SFX.fanfare(); confetti(200);
+        await modal(`<div class="gicon">🪙</div><h3>קיבלת ${plus(g.amount)} מטבעות!</h3>${from}${msg}<button class="bigbtn primary" data-ok="1">תודה! 💛</button>`);
+        S.coins += +g.amount||0; save(); refreshTop();
+      } else if(g.type==='pack' || g.type==='card'){
+        SFX.fanfare();
+        await modal(`<div class="gicon">🎁</div><h3>${g.type==='card'?'קיבלת קלף מיוחד!':'קיבלת חבילת קלפים!'}</h3>${from}${msg}<button class="bigbtn primary" data-ok="1">לפתוח! 🎉</button>`);
+        openPack(g.pack||'gold', 'home', g.type==='card' ? g.card : null, 'מתנה מההורים!');
+        break;   // the pack screen takes over; remaining gifts show next time home opens
+      }
+    }
+  } finally { parentBusy = false; }
+}
+function renderHome(){
+  setTimeout(checkParent, 300);
+  refreshTop(); $('#heroKicker').src = CARD[S.kicker].img;
+  if(S.lastDaily !== today()){
+    S.lastDaily = today(); S.coins += 20; save(); refreshTop();
+    toast(`🎁 בונוס יומי! ${plus(20)} 🪙 — טוב שבאת, יהלי!`);
+  }
+}
+let setupSel = {area:'math', lg:'tens', op:'mix'};
+function renderSetup(){
+  $$('.tab').forEach(t=>{ t.classList.toggle('sel', t.dataset.area===setupSel.area); t.onclick=()=>{ SFX.click(); setupSel.area=t.dataset.area; setupSel.lg = LEAGUES.find(l=>l.area===t.dataset.area).id; renderSetup(); }; });
+  $('#leagues').innerHTML = LEAGUES.filter(l=>l.area===setupSel.area).map(l=>{
+    const st = S.stars[l.id]||0;
+    return `<button class="league ${setupSel.lg===l.id?'sel':''}" data-lg="${l.id}"><span class="ico">${l.ico}</span><div class="t">${l.t}</div><div class="d">${l.d}</div>
+      <div class="ex" ${l.area==='math'?'dir="ltr" style="text-align:right"':''}>${l.ex}</div><div class="st">${'⭐'.repeat(st)}${'<span style="opacity:.25">⭐</span>'.repeat(3-st)}</div></button>`;
+  }).join('');
+  $$('#leagues .league').forEach(b=>b.onclick=()=>{ SFX.click(); setupSel.lg=b.dataset.lg; renderSetup(); });
+  $('#ops').style.display = setupSel.area==='math' ? '' : 'none';
+  $$('#ops .op').forEach(b=>{ b.classList.toggle('sel', b.dataset.op===setupSel.op); b.onclick=()=>{ SFX.click(); setupSel.op=b.dataset.op; renderSetup(); }; });
+  const k=CARD[S.kicker]; $('#kickerMini').innerHTML = cardHTML(k,{w:90}); $('#kickerName').textContent=k.name;
+}
+$('#startBtn').onclick = ()=>{ SFX.whistle(); startMatch(setupSel.lg, setupSel.op); };
+
+function renderAlbum(){
+  const own = owned().length;
+  $('#albumCount').textContent = `(${own}/${NCARDS})`; $('#albumFill').style.width = (own/NCARDS*100)+'%';
+  $('#albumGrid').innerHTML = CARDS.map(c=>{
+    const n=S.cards[c.id]||0; if(!n) return cardHTML(c,{locked:true,w:170});
+    const extra = S.kicker===c.id ? '<div class="kk">⚽ הבועט</div>' : n>1 ? `<div class="cnt">x${n}</div>` : '';
+    return cardHTML(c,{w:170,extra});
+  }).join('');
+  $$('#albumGrid .fcard:not(.locked)').forEach(el=>el.onclick=()=>{
+    S.kicker=el.dataset.id; save(); SFX.coin(); toast(`⚽ ${CARD[S.kicker].name} יבעט במשחק הבא!`); renderAlbum();
+  });
+}
+const PACKS = {
+  normal:{t:'חבילת שחקנים', price:40, odds:{bronze:.55,silver:.33,gold:.11,legend:.01}, cls:''},
+  gold:{t:'חבילת זהב', price:120, odds:{bronze:0,silver:.45,gold:.45,legend:.10}, cls:'goldp'},
+};
+function packHTML(kind){ const p=PACKS[kind]; return `<div class="pack ${p.cls}"><img src="assets/ball.png" alt=""><div class="pt">${p.t}</div><div style="font-weight:900;font-size:18px">⚡ קלף 1 ⚡</div></div>`; }
+function renderShop(){
+  refreshTop();
+  $('#shopGrid').innerHTML = Object.entries(PACKS).map(([k,p])=>`<div class="offer">${packHTML(k)}
+     <div class="od">${k==='gold'?'סיכוי גבוה לזהב ולאגדה!':'קלף אחד מכל הסוגים'}</div>
+     <button class="buy" data-buy="${k}" ${S.coins<p.price?'disabled':''}>🪙 ${p.price}</button>
+     ${S.coins<p.price?`<div class="od">עוד ${p.price-S.coins} מטבעות — עוד קצת גולים ואתה שם!</div>`:''}</div>`).join('');
+  $$('[data-buy]').forEach(b=>b.onclick=()=>{ const k=b.dataset.buy; if(S.coins<PACKS[k].price) return; S.coins-=PACKS[k].price; save(); openPack(k, 'shop'); });
+}
+function renderTrophies(){
+  const st=S.stats, pct = st.answered? Math.round(st.correct/st.answered*100):0;
+  $('#statsRow').innerHTML = [`⚽ ${st.goals} גולים`,`🎮 ${st.matches} משחקים`,`✅ ${pct}% דיוק`,`🔥 שיא רצף: ${st.best}`,`🧠 ${st.answered} שאלות`].map(s=>`<div class="chip">${s}</div>`).join('');
+  $('#achGrid').innerHTML = ACHS.map(([id,t,d])=>`<div class="ach ${S.ach[id]?'':'no'}"><img src="assets/trophy.png" alt=""><div><div class="at">${S.ach[id]?'':'🔒 '}${t}</div><div class="ad">${d}</div></div></div>`).join('');
+}
+function unlock(id){
+  if(S.ach[id]) return; const a=ACHS.find(x=>x[0]===id); S.ach[id]=today(); S.coins+=25; save();
+  toast(`<img src="assets/trophy.png" alt=""><div>גביע חדש: ${a[1]}!<div style="font-size:15px;opacity:.9">${plus(25)} 🪙</div></div>`);
+}
+function checkCardAchs(){
+  const o=owned(); if(o.length>=10) unlock('cards10'); if(o.length>=NCARDS) unlock('cardsAll');
+  if(o.some(id=>CARD[id].rar==='legend')) unlock('legend');
+}
+
+/* =====================================================================
+   QUESTIONS
+===================================================================== */
+function genMath(lg, opSel, used){
+  for(let tries=0; tries<80; tries++){
+    let L = lg, missing=false;
+    if(lg==='champ'){ L = pick(['tens','u20','u30','u30']); missing = Math.random()<.3; }
+    const op = opSel==='mix' ? pick(['+','-']) : opSel;
+    let a,b;
+    if(L==='tens'){
+      if(Math.random()<.65){
+        if(op==='+'){ a=10*rnd(1,2); b=10*rnd(1,3-a/10); } else { a=10*rnd(2,3); b=10*rnd(1,a/10-1); }
+      } else { const t=10*rnd(1,2), u=rnd(1,9);
+        if(op==='+'){ if(Math.random()<.5){a=t;b=u}else{a=u;b=t} } else { a=t+u; b = Math.random()<.5 ? u : t; } }
+    } else if(L==='u20'){
+      if(op==='+'){ a=rnd(2,17); b=rnd(1,Math.min(10,20-a)); } else { a=rnd(5,20); b=rnd(1,Math.min(10,a-1)); }
+    } else {
+      if(op==='+'){ a=rnd(5,24); b=rnd(2,Math.min(15,30-a)); if(a+b<12) continue; } else { a=rnd(12,30); b=rnd(2,Math.min(15,a-2)); }
+    }
+    const c = op==='+'? a+b : a-b; if(c<0||c>30) continue;
+    const key = `${a}${op}${b}${missing}`; if(used.has(key)) continue; used.add(key);
+    const ans = missing ? b : c, isTens = a%10===0 && b%10===0;
+    let cand = isTens ? [ans+10,ans-10,ans+20,ans-20] : [ans+1,ans-1,ans+2,ans-2,ans+10,ans-10];
+    if(!missing && op==='-' && !isTens) cand.push(a+b);
+    if(!missing && op==='+') cand.push(Math.abs(a-b));
+    cand = shuffle([...new Set(cand)].filter(x=>x>=0 && x<=40 && x!==ans));
+    const opS = op==='+'?'+':'−', opWord = op==='+' ? 'ועוד' : 'פחות';
+    const parts = missing ? [a, opS, '?', '=', c] : [a, opS, b, '=', '?'];
+    const html = parts.map(p=> p==='?' ? '<span class="qm">?</span>' : (p===opS||p==='=') ? `<span class="opr">${p}</span>` : `<span>${p}</span>`).join('');
+    const q = {kind:'math', a,b,c,op,missing,ans:String(ans),choices:shuffle([ans,cand[0],cand[1]]).map(String),isTens,L,html,
+      speech: missing ? `${a} ${opWord} כמה, שווה ${c}?` : `כמה זה ${a} ${opWord} ${b}?`};
+    q.text = parts.join(' '); q.cat = L; q.hint = mathHint(q); return q;
+  }
+  return genMath(lg, opSel, new Set());
+}
+const othersFrom = (list, excl, n) => shuffle(list.filter(w=>!excl.includes(w))).slice(0,n);
+const Q = (w) => `<span class="hl">"${w}"</span>`;
+function genLang(lg, used){
+  const kind = lg==='langmix' ? pick(['syn','opp','gender','plural','sent']) : lg;
+  for(let t=0;t<80;t++){
+    let q;
+    if(kind==='syn'){
+      const p=pick(SYN), rev=Math.random()<.3, w=rev?p[1]:p[0], ans=rev?p[0]:p[1];
+      q={key:'s'+w, html:`מה המילה <b>הנרדפת</b> ל${Q(w)}?`, speech:`מה המילה הנרדפת ל${w}?`, ans, wrong:othersFrom(SYN.flat(), p, 2),
+         hint:{t:'מילה נרדפת = מילה אחרת שאומרת את אותו הדבר', x:`נסה לומר משפט עם <b>${w}</b>, ואז להחליף אותה במילה מהשער. אם המשפט אומר אותו דבר — זאת התשובה!`}};
+    } else if(kind==='opp'){
+      const p=pick(OPP), rev=Math.random()<.5, w=rev?p[1]:p[0], ans=rev?p[0]:p[1];
+      q={key:'o'+w, html:`מה <b>ההפך</b> של ${Q(w)}?`, speech:`מה ההפך של ${w}?`, ans, wrong:othersFrom(OPP.flat(), p, 2),
+         hint:{t:'הפך = משהו הפוך לגמרי', x:`כמו <b>יום ↔ לילה</b> או <b>למעלה ↔ למטה</b>. מה הכי רחוק מ"${w}"?`}};
+    } else if(kind==='gender'){
+      const g=pick(GEN), toF=Math.random()<.6;
+      q = toF ? {key:'gf'+g[0], html:`הוא ${Q(g[0])} — ואיך אומרים על <b>היא</b>?`, speech:`הוא ${g[0]}. איך אומרים על היא?`, ans:g[1], wrong:[g[2],g[3]],
+                 hint:{t:'בנקבה מוסיפים בדרך כלל ה, ת או ית בסוף', x:`<b>שוטר ← שוטרת</b>, <b>ילד ← ילדה</b>. ושים לב: ים / ות בסוף זה כבר <b>הרבה</b> (רבים)!`}}
+              : {key:'gm'+g[1], html:`היא ${Q(g[1])} — ואיך אומרים על <b>הוא</b>?`, speech:`היא ${g[1]}. איך אומרים על הוא?`, ans:g[0], wrong:[g[3],g[2]],
+                 hint:{t:'בזכר בדרך כלל מורידים את הסוף של הנקבה', x:`<b>ילדה ← ילד</b>, <b>שוטרת ← שוטר</b>. מילה שנגמרת ב-ים או ות היא של <b>הרבה</b>.`}};
+    } else if(kind==='plural'){
+      const p=pick(PLU), [s,pl]=p, base=s.replace(/[הת]$/,'');
+      const fakes=[...new Set([s+'ים',s+'ות',base+'ות',base+'ים',s+'יים',s+'ה'])].filter(x=>x!==pl&&x!==s);
+      q={key:'p'+s, html:`אחד ${Q(s)} — ואם יש <b>הרבה</b>?`, speech:`אחד ${s}. ואם יש הרבה?`, ans:pl, wrong:shuffle(fakes).slice(0,2),
+         hint:{t:'רבים = יותר מאחד', x:`בדרך כלל מוסיפים <b>ים</b> או <b>ות</b>: ספר ← ספרים, דלת ← דלתות. נסה לומר בקול: "שני ___" — מה נשמע נכון?`}};
+    } else {
+      const s=pick(SENT);
+      q={key:'t'+s[0], html:s[0].replace('___','<span class="blank">&nbsp;</span>'), speech:s[0].replace('___','משהו'), ans:s[1], wrong:[s[2],s[3]],
+         hint:{t:'קרא את המשפט עם כל מילה מהשער', x:`איזו מילה הופכת את המשפט להגיוני? <br>"${s[0].replace('___', '<b>?</b>')}"`}};
+    }
+    if(used.has(q.key)) continue; used.add(q.key);
+    q.kind='lang'; q.cat=kind; q.op=''; q.text=q.html.replace(/<span class="blank">&nbsp;<\/span>/,'___').replace(/<[^>]+>/g,''); q.choices=shuffle([q.ans, ...q.wrong]); return q;
+  }
+  used.clear(); return genLang(lg, used);
+}
+function gen(lg, op, used){ return LG[lg].area==='math' ? genMath(lg, op, used) : genLang(lg, used); }
+
+function mathHint(q){
+  if(q.isTens && !q.missing){
+    const bars=[], bw=26, gap=12, A=q.a/10, B=q.b/10, total = q.op==='+'? A+B : A;
+    for(let i=0;i<total;i++){
+      const x = 20+i*(bw+gap+24), isB = q.op==='+' ? i>=A : i>=A-B;
+      const col = q.op==='+' ? (isB?'#ff9a3c':'#22e6ff') : (isB?'#ff4f6d':'#22e6ff');
+      let cubes=''; for(let k=0;k<10;k++) cubes+=`<rect x="${x}" y="${12+k*9}" width="${bw}" height="8" rx="2" fill="${col}"/>`;
+      if(q.op==='-' && isB) cubes += `<line x1="${x-6}" y1="8" x2="${x+bw+6}" y2="104" stroke="#fff" stroke-width="5"/><line x1="${x+bw+6}" y1="8" x2="${x-6}" y2="104" stroke="#fff" stroke-width="5"/>`;
+      bars.push(cubes + `<text x="${x+bw/2}" y="128" fill="#fff" font-size="16" font-weight="900" text-anchor="middle">10</text>`);
+    }
+    return {t: q.op==='+' ? `כל מקל = 10. סופרים את כל המקלות: 10, 20, 30...` : `כל מקל = 10. מוחקים ${B} מקלות — כמה נשארו?`,
+      svg:`<svg viewBox="0 0 ${Math.max(300,40+total*62)} 136">${bars.join('')}</svg>`};
+  }
+  const max = q.L==='u20' && Math.max(q.a,q.c)<=20 ? 20 : 30, W=640, x0=20, x1=W-20, X=v=>x0+(x1-x0)*v/max;
+  let s=`<line x1="${x0}" y1="100" x2="${x1}" y2="100" stroke="#fff" stroke-width="3"/>`;
+  for(let v=0; v<=max; v++){ const big=v%5===0; s+=`<line x1="${X(v)}" y1="${big?90:94}" x2="${X(v)}" y2="${big?110:106}" stroke="#fff" stroke-width="${big?3:1.5}"/>`;
+    if(big) s+=`<text x="${X(v)}" y="130" fill="#fff" font-size="16" font-weight="700" text-anchor="middle">${v}</text>`; }
+  const from=q.a, to=q.c, steps = q.missing ? '?' : (q.op==='+'?'+':'−')+q.b;
+  const mid=(X(from)+X(to))/2, h=Math.min(80, 20+Math.abs(X(to)-X(from))*.35);
+  s+=`<path d="M${X(from)} 96 Q${mid} ${96-h*1.6} ${X(to)} 96" fill="none" stroke="#ffc83d" stroke-width="4" stroke-dasharray="8 6" marker-end="url(#ar)"/>`;
+  s+=`<rect x="${mid-30}" y="${96-h*.8-34}" width="60" height="32" rx="10" fill="#ffc83d"/><text x="${mid}" y="${96-h*.8-11}" fill="#3b2600" font-size="22" font-weight="900" text-anchor="middle" direction="ltr">${steps}</text>`;
+  s+=`<circle cx="${X(from)}" cy="100" r="11" fill="#22e6ff"/><text x="${X(from)}" y="80" fill="#22e6ff" font-size="18" font-weight="900" text-anchor="middle">${from}</text>`;
+  s+= q.missing ? `<circle cx="${X(to)}" cy="100" r="11" fill="#b6ff3b"/><text x="${X(to)}" y="80" fill="#b6ff3b" font-size="18" font-weight="900" text-anchor="middle">${to}</text>`
+               : `<circle cx="${X(to)}" cy="100" r="13" fill="none" stroke="#b6ff3b" stroke-width="4"/>`;
+  const t = q.missing ? `מתחילים ב-${q.a} ומגיעים ל-${q.c}. כמה קפיצות עשינו?`
+          : q.op==='+' ? `מתחילים ב-${q.a} וקופצים ${q.b} קדימה ➡️` : `מתחילים ב-${q.a} וקופצים ${q.b} אחורה ⬅️`;
+  return {t, svg:`<svg viewBox="0 0 ${W} 140"><defs><marker id="ar" markerWidth="8" markerHeight="8" refX="5" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#ffc83d"/></marker></defs>${s}</svg>`};
+}
+
+/* =====================================================================
+   MATCH
+===================================================================== */
+const KICKS = 10;
+/* ---- Blender-rendered animation sprites (frames rendered from the stadium camera) ---- */
+const KICK_CONTACT = 24, KICK_END = 32, DIVE_END = 16;
+const kickName = () => 'kick' + String(CARD[S.kicker].i).padStart(2,'0');
+function placeSprite(el, name){
+  const d = SPRITES[name]; if(!d) return;
+  Object.assign(el.style, {left:d.x*100+'%', top:d.y*100+'%', width:d.w*100+'%', height:d.h*100+'%',
+    backgroundImage:`url(assets/anim/${name}.webp)`, backgroundSize:`${d.cols*100}% ${d.rows*100}%`});
+  el.dataset.name = name;
+}
+function showFrame(el, frame){
+  const d = SPRITES[el.dataset.name]; if(!d) return;
+  const i = Math.max(0, Math.min(d.n-1, frame - d.first)), c = i % d.cols, r = Math.floor(i / d.cols);
+  el.style.backgroundPosition = `${d.cols>1 ? c/(d.cols-1)*100 : 0}% ${d.rows>1 ? r/(d.rows-1)*100 : 0}%`;
+}
+function playSprite(el, name, from, to, fps=30){
+  return new Promise(res=>{
+    if(el.dataset.name !== name) placeSprite(el, name);
+    const t0 = performance.now();
+    (function step(now){
+      const f = Math.min(to, from + Math.floor((now - t0) / 1000 * fps));
+      showFrame(el, f); if(f >= to) return res(); requestAnimationFrame(step);
+    })(t0);
+  });
+}
+function idlePose(){
+  placeSprite($('#kicker'), kickName()); showFrame($('#kicker'), SPRITES[kickName()]?.first ?? 1);
+  placeSprite($('#keeper'), 'keeper_left'); showFrame($('#keeper'), 1);
+}
+function preloadSprites(){ [kickName(),'keeper_left','keeper_right','keeper_up'].forEach(n=>{ const im=new Image(); im.src=`assets/anim/${n}.webp`; }); }
+
+const TPOS = [{x:37.6,y:57,dir:-1},{x:50,y:46.5,dir:0},{x:62.4,y:57,dir:1}];
+let M=null;
+function startMatch(lg, op){
+  M = {t0:Date.now(), lg, op, i:0, goals:0, first:0, streak:0, coins:0, xp:0, used:new Set(), q:null, tries:0, busy:false, res:[]};
+  S.played[lg]=1; save();
+  show('match');
+  preloadSprites(); idlePose();
+  $('#dots').innerHTML = '<i></i>'.repeat(KICKS);
+  updHud();
+  banner('שריקת פתיחה!', `${LG[lg].t} · בהצלחה, יהלי! ⚽`, false, true);
+  setTimeout(nextKick, 1500);
+}
+function updHud(){
+  $('#goalsN').textContent = M.goals; $('#mCoins').textContent = M.coins; $('#streakN').textContent = M.streak;
+  $('#streak').classList.toggle('on', M.streak>=3);
+  $$('#dots i').forEach((d,i)=>{ d.className = M.res[i] || (i===M.i ? 'now' : ''); });
+}
+function resetPieces(){
+  ['#ball','#ballShadow'].forEach(s=>$(s).getAnimations().forEach(a=>a.cancel()));
+  $('#ball').style.opacity=1; $('#ball').style.transform=''; idlePose();
+}
+function renderQ(){
+  const q=M.q, qt=$('#qtext');
+  qt.className = q.kind; qt.innerHTML = q.html;
+  $('#qlabel').textContent = `בעיטה ${M.i+1} מתוך ${KICKS}`;
+  $('#targets').innerHTML = q.choices.map((c,i)=>`<button class="target ${q.kind==='lang'?'word':''}" data-i="${i}" style="left:${TPOS[i].x}%;top:${TPOS[i].y}%;animation-delay:${i*.2}s">${c}</button>`).join('');
+  $$('.target').forEach(b=>b.onclick=()=>shoot(+b.dataset.i));
+}
+function nextKick(){
+  if(M.i>=KICKS) return endMatch();
+  resetPieces(); $('#hint').classList.remove('show'); $('#banner').className='abs';
+  M.q = gen(M.lg, M.op, M.used); M.tries=0; M.busy=false;
+  renderQ(); updHud();
+  if(M.i===KICKS/2) banner('חצי הדרך!', 'אתה משחק מעולה — ממשיכים! 💪', true);
+  setTimeout(()=>say(M.q.speech), 300);
+}
+$('#speak').onclick = ()=>{ if(!M?.q) return; if(heVoice) say(M.q.speech); else $('#qboard').animate([{transform:'translateX(-50%) scale(1)'},{transform:'translateX(-50%) scale(1.06)'},{transform:'translateX(-50%) scale(1)'}],{duration:400}); };
+$('#pause').onclick = ()=>{ if(confirm('לצאת מהמשחק? ההתקדמות במשחק הזה לא תישמר.')) show('home'); };
+
+async function shoot(idx){
+  if(M.busy) return; M.busy=true; M.tries++;
+  const q=M.q, correct = q.choices[idx]===q.ans, T=TPOS[idx], R=$('#stage').getBoundingClientRect();
+  S.stats.answered++; if(correct) S.stats.correct++;
+  S.log.push({t:Date.now(), lg:M.lg, cat:q.cat, op:q.op, miss:!!q.missing, q:q.text, a:q.ans, g:q.choices[idx], ok:correct, tr:M.tries});
+  if(S.log.length>2000) S.log.splice(0, S.log.length-2000);
+  $$('.target').forEach((b,i)=>{ if(i!==idx) b.classList.add('hide'); });
+  // real run-up and kick, rendered in Blender
+  await playSprite($('#kicker'), kickName(), 1, KICK_CONTACT);
+  SFX.kick(); playSprite($('#kicker'), kickName(), KICK_CONTACT, KICK_END);
+  const ball=$('#ball'), br=ball.getBoundingClientRect();
+  const dx = R.left + R.width*T.x/100 - (br.left+br.width/2), dy = R.top + R.height*T.y/100 - (br.top+br.height/2);
+  ball.animate([
+    {transform:'translateX(-50%) translate(0,0) scale(1) rotate(0)'},
+    {transform:`translateX(-50%) translate(${dx*.55}px,${dy*.62 - R.height*.06}px) scale(.62) rotate(400deg)`},
+    {transform:`translateX(-50%) translate(${dx}px,${dy}px) scale(.42) rotate(760deg)`}],
+    {duration:620,easing:'cubic-bezier(.25,.6,.35,1)',fill:'forwards'});
+  $('#ballShadow').animate([{opacity:1},{opacity:0}],{duration:300,fill:'forwards'});
+  const kdir = correct ? (T.dir===0 ? pick([-1,1]) : -T.dir) : T.dir;
+  playSprite($('#keeper'), kdir<0 ? 'keeper_left' : kdir>0 ? 'keeper_right' : 'keeper_up', 1, DIVE_END);
+  await wait(640);
+  if(correct) await goal(idx); else await miss(idx, dx, dy);
+}
+function banner(big, small, soft=false, stay=false){
+  $('#bBig').textContent=big; $('#bBig').classList.toggle('soft',soft); $('#bSmall').textContent=small; $('#bSmall').style.display=small?'':'none';
+  const b=$('#banner'); b.className='abs'; void b.offsetWidth; b.className='abs '+(stay?'stay':'show');
+}
+function flyCoins(n){
+  const c=$('#coinfly'); c.textContent=`+${n} 🪙`; c.style.left='50%'; c.style.top='62%';
+  c.animate([{opacity:0,transform:'translate(-50%,0) scale(.5)'},{opacity:1,transform:'translate(-50%,-30%) scale(1.2)',offset:.25},{opacity:1,transform:'translate(-50%,-40%) scale(1)',offset:.6},{opacity:0,transform:'translate(-50%,-120%) scale(.8)'}],{duration:1400,fill:'forwards'});
+}
+async function goal(idx){
+  const first = M.tries===1;
+  M.goals++; M.streak++; if(first) M.first++;
+  let c = first ? 10 : 5; if(M.streak>=3) c += 5;
+  M.coins += c; M.xp += first ? 12 : 6;
+  M.res[M.i] = first ? 'g1' : 'g2'; S.stats.goals++; S.stats.best=Math.max(S.stats.best,M.streak);
+  $('#stage').classList.remove('shake'); void $('#stage').offsetWidth; $('#stage').classList.add('shake');
+  const T=TPOS[idx], nf=$('#netflash'); Object.assign(nf.style,{left:(T.x-8)+'%',top:(T.y-10)+'%',width:'16%',height:'20%'});
+  nf.animate([{opacity:0},{opacity:1},{opacity:0}],{duration:600});
+  $('#flash').animate([{opacity:0},{opacity:.8},{opacity:0}],{duration:500});
+  SFX.goal(); setTimeout(SFX.coin, 500); confetti(160);
+  const streakMsg = M.streak>=10 ? 'בלתי עציר!!! 🔥🔥🔥' : M.streak>=5 ? `${M.streak} ברצף! אתה על האש 🔥🔥` : M.streak>=3 ? `${M.streak} ברצף! בונוס 🔥` : '';
+  const praise = pick(PRAISE);
+  banner(pick(['גוווול!','גול!!!','גוווווול!']), streakMsg || (first ? praise : 'יפה מאוד! למדת מהרמז 👏'));
+  say(first ? praise : 'יפה מאוד!');
+  flyCoins(c); $('#hint').classList.remove('show');
+  if(S.stats.goals===1) unlock('first_goal'); if(M.streak===5) unlock('streak5'); if(M.streak===10) unlock('streak10');
+  updHud(); save();
+  await wait(2000); M.i++; nextKick();
+}
+async function miss(idx, dx, dy){
+  SFX.save(); M.streak=0; M.xp+=2;
+  const ball=$('#ball'); ball.getAnimations().forEach(a=>a.cancel());
+  ball.animate([{transform:`translateX(-50%) translate(${dx}px,${dy}px) scale(.42)`},{transform:`translateX(-50%) translate(${dx*1.3}px,${dy*.3}px) scale(.55) rotate(-300deg)`},{opacity:0,transform:`translateX(-50%) translate(${dx*1.5}px,${dy*.1}px) scale(.6)`}],{duration:700,fill:'forwards'});
+  updHud();
+  if(M.tries===1){
+    banner('הצלה של השוער!', pick(RETRY), true);
+    const h=M.q.hint; $('#hintT').textContent='💡 רמז: '+h.t; $('#hintBody').innerHTML = h.svg || `<div class="hx">${h.x}</div>`;
+    await wait(1700);
+    $('#hint').classList.add('show'); resetPieces();
+    $$('.target').forEach((b,i)=>{ b.classList.remove('hide'); if(i===idx) b.classList.add('off'); });
+    say('כמעט! הנה רמז. נסה שוב'); M.busy=false;
+  } else {
+    M.res[M.i]='m';
+    banner(`התשובה: ${M.q.ans}`, 'לא נורא! לומדים מכל בעיטה — ממשיכים 💙', true, true);
+    $$('.target').forEach((b,i)=>{ b.classList.remove('hide'); if(M.q.choices[i]===M.q.ans) b.classList.add('right'); });
+    say(`התשובה היא ${M.q.ans}. ממשיכים!`);
+    updHud(); save();
+    await wait(3000); M.i++; nextKick();
+  }
+}
+function endMatch(){
+  SFX.whistle();
+  const stars = M.goals>=9 ? 3 : M.goals>=6 ? 2 : 1;
+  M.coins += stars*15; M.xp += 20 + stars*10;
+  const lvlBefore = level();
+  S.coins += M.coins; S.xp += M.xp; S.stats.matches++;
+  S.sessions.push({t:Date.now(), lg:M.lg, goals:M.goals, first:M.first, sec:Math.round((Date.now()-M.t0)/1000)});
+  if(S.sessions.length>500) S.sessions.splice(0, S.sessions.length-500);
+  S.stars[M.lg] = Math.max(S.stars[M.lg]||0, stars);
+  S.pendingPacks = stars===3 ? 'gold' : 'normal';
+  save();
+  if(M.first===KICKS) unlock('perfect');
+  if(stars===3){ unlock('three'); unlock(LG[M.lg].area==='math' ? 'mathStar' : 'langStar'); }
+  if(S.stats.goals>=50) unlock('goals50'); if(S.stats.goals>=150) unlock('goals150');
+  if(S.stats.matches>=5) unlock('matches5'); if(LEAGUES.every(l=>S.played[l.id])) unlock('allLeagues');
+  show('result');
+  $('#rTitle').textContent = stars===3 ? 'מושלם! אלוף!' : stars===2 ? 'משחק נהדר!' : 'כל הכבוד!';
+  $('#rMsg').innerHTML = `הבקעת <b style="color:var(--lime)">${M.goals}</b> גולים מתוך ${KICKS}! ` +
+     (stars===3 ? 'איזה משחק, יהלי! הרווחת <b style="color:var(--gold)">חבילת זהב</b> 🏆' : stars===2 ? 'עוד קצת ואתה ב-3 כוכבים ⭐' : 'כל בעיטה מאמנת את המוח — בפעם הבאה עוד יותר גולים! 💪');
+  $('#rSum').innerHTML = `<div class="chip">🪙 ${plus(M.coins)}</div><div class="chip">✨ ${plus(M.xp)} נק' ניסיון</div><div class="chip">⚽ ${M.goals}/${KICKS}</div>`;
+  const sp = $$('#rStars span'); sp.forEach(s=>s.classList.remove('on'));
+  sp.forEach((s,i)=>{ if(i<stars) setTimeout(()=>{ s.classList.add('on'); if(S.sound) tone(660+i*220,.3,'triangle',.2); }, 500+i*450); });
+  setTimeout(()=>{ SFX.fanfare(); confetti(stars*120); }, 600+stars*450);
+  if(level()>lvlBefore) setTimeout(()=>toast(`⬆️ עלית לרמה ${level()}: ${levelName()}!`), 1800);
+}
+$('#openPackBtn').onclick = ()=>{ const k=S.pendingPacks||'normal'; S.pendingPacks=0; save(); openPack(k, 'home'); };
+
+/* =====================================================================
+   PACK OPENING
+===================================================================== */
+function drawCard(kind){
+  // Always a NEW player until the album is complete: only rarities that still have missing cards can be drawn.
+  const fresh = r => CARDS.filter(c=>c.rar===r && !S.cards[c.id]);
+  let odds = Object.entries(PACKS[kind].odds).filter(([r,p])=>p>0 && fresh(r).length);
+  if(!odds.length) odds = Object.keys(RAR).filter(r=>fresh(r).length).map(r=>[r,1]);
+  if(!odds.length) odds = Object.entries(PACKS[kind].odds).filter(([r,p])=>p>0);   // album complete
+  const tot = odds.reduce((a,[,p])=>a+p,0); let x = Math.random()*tot, rar = odds[0][0];
+  for(const [r,p] of odds){ if(x<p){ rar=r; break; } x-=p; }
+  const f = fresh(rar);
+  return f.length ? pick(f) : pick(CARDS.filter(c=>c.rar===rar));
+}
+function openPack(kind, after, forcedId=null, title=null){
+  show('pack'); const z=$('#packZone');
+  z.innerHTML = `<h2 style="font-size:34px;font-weight:900">🎁 ${title || PACKS[kind].t+'!'}</h2>${packHTML(kind)}<div class="tap">👆 לחץ על החבילה כדי לפתוח</div>`;
+  const p=z.querySelector('.pack');
+  p.onclick = async ()=>{
+    p.onclick=null; p.classList.add('shaking'); SFX.shake(); await wait(900);
+    const c = forcedId ? CARD[forcedId] : drawCard(kind), isNew = !S.cards[c.id];
+    S.cards[c.id]=(S.cards[c.id]||0)+1; if(!isNew) S.coins+=15; save();
+    SFX.reveal(); confetti(c.rar==='legend'?400:c.rar==='gold'?250:120);
+    z.innerHTML = `<div class="reveal" style="position:relative"><div class="rays"></div>${cardHTML(c,{w:'min(300px,70vw)'})}</div>
+      <div class="rartxt">${c.rar==='legend'?'🌈 קלף אגדה!!! 🌈':c.rar==='gold'?'✨ קלף זהב! ✨':c.rar==='silver'?'קלף כסף!':'קלף ברונזה!'}</div>
+      ${isNew?'<div class="newtag">חדש באלבום! 🎉</div>':`<div class="duptag">כבר יש לך אותו — קיבלת ${plus(15)} 🪙</div>`}
+      <div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center">
+        <button class="bigbtn" id="setKick">⚽ שיהיה הבועט שלי</button>
+        <button class="bigbtn" data-go="album">🃏 לאלבום</button>
+        <button class="bigbtn primary" style="font-size:26px;padding:16px 26px" data-go="${after==='shop'?'shop':'setup'}">${after==='shop'?'עוד חבילות':'⚽ עוד משחק!'}</button>
+      </div>`;
+    $('#setKick').onclick=()=>{ S.kicker=c.id; save(); SFX.coin(); toast(`⚽ ${c.name} יבעט במשחק הבא!`); };
+    say(isNew ? `קלף חדש! ${c.name.replace(/"/g,'')}, ${c.team}` : c.name.replace(/"/g,''));
+    checkCardAchs();
+  };
+}
+
+/* =====================================================================
+   CONFETTI
+===================================================================== */
+const cv=$('#confetti'), cx=cv.getContext('2d'); let parts=[], raf=null;
+function fit(){ cv.width=innerWidth*devicePixelRatio; cv.height=innerHeight*devicePixelRatio; } fit(); addEventListener('resize',fit);
+function confetti(n){
+  const cols=['#22e6ff','#b6ff3b','#ffc83d','#ff4fa3','#ffffff','#7b5cff'];
+  for(let i=0;i<n;i++) parts.push({x:cv.width*(.2+Math.random()*.6), y:cv.height*.45, vx:(Math.random()-.5)*28*devicePixelRatio, vy:(-Math.random()*26-8)*devicePixelRatio,
+    s:(6+Math.random()*8)*devicePixelRatio, r:Math.random()*6, vr:(Math.random()-.5)*.4, c:pick(cols), life:0});
+  if(!raf) loop();
+}
+function loop(){
+  cx.clearRect(0,0,cv.width,cv.height);
+  parts.forEach(p=>{ p.vy+=.9*devicePixelRatio; p.vx*=.985; p.x+=p.vx; p.y+=p.vy; p.r+=p.vr; p.life++;
+    cx.save(); cx.translate(p.x,p.y); cx.rotate(p.r); cx.fillStyle=p.c; cx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2); cx.restore(); });
+  parts = parts.filter(p=>p.y<cv.height+40 && p.life<240);
+  raf = parts.length ? requestAnimationFrame(loop) : (cx.clearRect(0,0,cv.width,cv.height), null);
+}
+
+/* boot: audio may only start after the first tap (browser rule) */
+document.addEventListener('pointerdown', ()=>{ ac(); musicForScreen(current); }, {once:true});
+syncBoot().then(()=>{ if(current==='home') renderHome(); });
+renderHome();
+setInterval(()=>{ if(current==='home') checkParent(); }, 20000);
+</script>
+</body>
+</html>
